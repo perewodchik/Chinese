@@ -134,3 +134,12 @@ export type TurnMode = 'scroll' | 'pages';
 export const TURN_MODES: TurnMode[] = ['scroll', 'pages'];
 export const TURN_LABEL: Record<TurnMode, string> = { scroll: 'Scroll', pages: 'Pages' };
 export const useTurnMode = () => useStoredChoice<TurnMode>('hanzi.reader.turn', TURN_MODES, 'scroll');
+
+/**
+ * While the narrator reads: the sentence being read lit and kept in sight
+ * (On), or the page left alone where it is (Off), for reading ahead or
+ * staying on a line while the voice goes on.
+ */
+export type FollowMode = 'on' | 'off';
+export const FOLLOW_MODES: FollowMode[] = ['on', 'off'];
+export const useFollowReading = () => useStoredChoice<FollowMode>('hanzi.reader.follow', FOLLOW_MODES, 'on');

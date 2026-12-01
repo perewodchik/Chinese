@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { GeneratedText } from '../../domain/text';
 import { isSpeakSectionEnabled } from '../../navigation/features';
+import { Icon } from '../../ui/Icon';
 import { Modal } from '../../ui/Modal';
 
 /** What the end of a chapter offers to open, each in a sheet over the text. */
@@ -17,29 +18,37 @@ export function sheetOfHash(hash: string): ChapterSheet | null {
 /**
  * The end of a chapter: 完, then what there is to look at with it — its
  * words, its grammar, its questions — as buttons that each open a sheet.
- * Nothing is open by itself, and there is no "next chapter" here: the
- * footer's › goes on.
+ * Nothing is open by itself. Last, the page's one primary button: on to the
+ * next part or chapter, named by its heading.
  *
  * States: a text with no word list, no grammar or no questions has no button
- * for it; a text with none of them shows only 完.
+ * for it; a text with none of them shows only 完; the last chapter of a book
+ * (or a text on its own) has no next button.
  */
 export interface PartFinishInfo {
   index: number;
   total: number;
-  /** e.g. "3.2" */
-  nextLabel: string | null;
-  nextTo: string | null;
   fullTo: string;
+}
+
+/** Where the chapter's end goes on to: "Next chapter" over 第四章 水帘洞. */
+export interface FinishNext {
+  label: string;
+  /** the next one's heading, in Chinese when it has one */
+  name: string;
+  to: string;
 }
 
 export function ChapterFinish({
   text,
   onOpen,
   part,
+  next,
 }: {
   text: GeneratedText;
   onOpen: (s: ChapterSheet) => void;
   part?: PartFinishInfo | null;
+  next?: FinishNext | null;
 }) {
   const items: Array<{ id: ChapterSheet; han: string; label: string; sub: string }> = [
     ...(text.vocab.length ? [{ id: 'words' as const, han: '词', label: 'Words', sub: `${text.vocab.length} in it` }] : []),
@@ -56,11 +65,6 @@ export function ChapterFinish({
       </p>
       {part && (
         <div className="rd-finish-part">
-          {part.nextTo && part.nextLabel && (
-            <Link className="btn tonal" to={part.nextTo}>
-              Continue to {part.nextLabel}
-            </Link>
-          )}
           <Link className="btn quiet sm" to={part.fullTo}>
             Read full chapter
           </Link>
@@ -76,6 +80,15 @@ export function ChapterFinish({
             </button>
           ))}
         </div>
+      )}
+      {next && (
+        <Link className="rd-next" to={next.to}>
+          <span className="rd-next-label">
+            <span>{next.label}</span>
+            <b className={/\p{Script=Han}/u.test(next.name) ? 'hanzi' : undefined}>{next.name}</b>
+          </span>
+          <Icon name="chevron" size={24} />
+        </Link>
       )}
     </section>
   );

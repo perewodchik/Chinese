@@ -21,6 +21,7 @@ import {
   TRANSLATION_MODES,
   TURN_LABEL,
   TURN_MODES,
+  type FollowMode,
   type TurnMode,
   type HanFont,
   type LineSpacing,
@@ -51,6 +52,8 @@ export interface AaChoices {
   setWidth: (m: TextWidth) => void;
   turn: TurnMode;
   setTurn: (m: TurnMode) => void;
+  follow: FollowMode;
+  setFollow: (m: FollowMode) => void;
 }
 
 /**
@@ -153,6 +156,17 @@ export function AaMenu({ hasPictures, ...c }: AaChoices & { hasPictures: boolean
                 <small>In red, where your answers say you do not know them yet.</small>
               </span>
               <input type="checkbox" checked={settings.markUnknown} onChange={(e) => setSettings({ markUnknown: e.target.checked })} />
+            </label>
+          </section>
+
+          <section className="rd-aa-sec" aria-label="Listening">
+            <h3>Listening</h3>
+            <label className="rd-aa-row">
+              <span>
+                Follow the reading
+                <small>Light up the sentence being read and scroll to keep it in sight. Off: the page stays where you leave it.</small>
+              </span>
+              <input type="checkbox" checked={c.follow === 'on'} onChange={(e) => c.setFollow(e.target.checked ? 'on' : 'off')} />
             </label>
           </section>
 

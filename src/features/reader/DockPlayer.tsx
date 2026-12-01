@@ -31,8 +31,9 @@ export interface PlayerControl {
 }
 
 /**
- * The narrator, in one row under the bar while it is open: the sentence
- * before, play, the next, a slider through the reading, the speed, and ✕.
+ * The narrator, in a card on the bottom edge while it is open: a slider
+ * through the reading across its top, then the speed, the sentence before,
+ * play, the next, and ✕.
  * The line being read is lit in the text (`onLine`). Which reading it plays
  * is chosen at the top of the text (Listen); the sentence voices read line by
  * line.
@@ -185,12 +186,12 @@ export function DockPlayer({
     return (
       <div className="rd-dock-play">
         <button
-          className="rd-dock-step"
+          className="rd-dock-step rd-dock-prev"
           onClick={() => reading.readFrom(spoken, n - 1)}
           disabled={!going || n === 0}
           aria-label="The sentence before"
         >
-          <Icon name="prev" size={20} />
+          <Icon name="prev" size={26} />
         </button>
         <button
           className="rd-dock-playbtn"
@@ -198,15 +199,15 @@ export function DockPlayer({
           disabled={!reading.choices.length && !reading.system}
           aria-label={going ? 'Stop' : 'Listen to the text'}
         >
-          <Icon name={going ? 'pause' : 'play'} size={20} />
+          <Icon name={going ? 'pause' : 'play'} size={28} />
         </button>
         <button
-          className="rd-dock-step"
+          className="rd-dock-step rd-dock-next"
           onClick={() => reading.readFrom(spoken, n + 1)}
           disabled={!going || n >= spoken.length - 1}
           aria-label="The next sentence"
         >
-          <Icon name="next" size={20} />
+          <Icon name="next" size={26} />
         </button>
         <div className="rd-dock-track">
           <div className="rd-dock-bar">
@@ -261,8 +262,8 @@ export function DockPlayer({
           }}
         />
       )}
-      <button className="rd-dock-step" onClick={back} disabled={!src || !timings.length || shownRel <= 0} aria-label="The sentence before">
-        <Icon name="prev" size={20} />
+      <button className="rd-dock-step rd-dock-prev" onClick={back} disabled={!src || !timings.length || shownRel <= 0} aria-label="The sentence before">
+        <Icon name="prev" size={26} />
       </button>
       <button
         className="rd-dock-playbtn"
@@ -282,15 +283,15 @@ export function DockPlayer({
         }}
         aria-label={playing ? 'Pause' : 'Listen to the text'}
       >
-        <Icon name={playing ? 'pause' : 'play'} size={20} />
+        <Icon name={playing ? 'pause' : 'play'} size={28} />
       </button>
       <button
-        className="rd-dock-step"
+        className="rd-dock-step rd-dock-next"
         onClick={() => toLine(line + 1)}
         disabled={!src || line >= timings.length - 1}
         aria-label="The next sentence"
       >
-        <Icon name="next" size={20} />
+        <Icon name="next" size={26} />
       </button>
       <div className="rd-dock-track">
         <span className="rd-dock-time">{clock(shownRel)}</span>

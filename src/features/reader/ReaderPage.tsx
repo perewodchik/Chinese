@@ -19,8 +19,8 @@ import {
   sliceChapterPart,
   splitChapter,
 } from '../../domain/chapterParts';
-import { ChapterFinish, ChapterSheetView, sheetOfHash, type ChapterSheet, type PartFinishInfo } from './ChapterFinish';
-import { ReaderFoot } from './ReaderFoot';
+import { ChapterFinish, ChapterSheetView, sheetOfHash, type ChapterSheet, type FinishNext, type PartFinishInfo } from './ChapterFinish';
+import { useChapterProgress } from './chapterProgress';
 import { BookContents } from './BookContents';
 import { ListenControl, useListenVoice } from './ListenBar';
 import { SentencePeek, type HeldSentence } from './SentencePeek';
@@ -37,6 +37,7 @@ import {
   useLineSpacing,
   useTextWidth,
   useTurnMode,
+  useFollowReading,
   usePaperMode,
   usePictureMode,
   usePinyinMode,
@@ -125,12 +126,15 @@ interface ReaderProps {
 }
 
 /**
- * The text page: the text, and the parts of it underneath — or beside it, on
- * a screen wide enough to have both.
+ * The text page: the bar (back, the chapter, which opens the book's chapters,
+ * Listen and Aa), the text, and at its end what goes with it and the next
+ * chapter. Listen brings the narrator's player up from the bottom edge, over
+ * the text; ✕ there puts it away.
  *
- * Everything that changes how it reads is in four buttons at the bottom
- * edge, under the thumb: the narrator's reading to listen to, and Aa for
- * pinyin, translation and the rest.
+ * States: a book's chapter or part, or a text on its own (no chapters); the
+ * player shut, playing or paused; following the reading on or off (Aa); a
+ * word's or a sentence's card open, with the player up or not; the last
+ * chapter (no next button); scrolled or in pages.
  * Printing, which used to be the loudest button on the page, is in ⋯.
  */
 function Reader({ set, list, mode, page: asked, part: askedPart, version }: ReaderProps) {
@@ -180,6 +184,11 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
             ? `Text ${page}.${activePart.index} (${activePart.index} of ${activePart.total})${easier ? ', easier' : ''}`
             : `Text ${page} of ${total}${easier ? ', easier' : ''}`;
   const barName = set ? bookTitle(set.name) : fullText.titleZh || fullText.title;
+  // The bar names the chapter open now, short: 第三章, 第三章 2/3 in a part, Text 4.
+  const pickName =
+    (story ? (chNum === null ? '序' : `第${chineseNumber(chNum)}章`) : `Text ${page}`) + (activePart ? ` ${activePart.index}/${activePart.total}` : '');
+  const canPick = Boolean(set) && mode === 'single' && (total > 1 || parts.length > 0);
+  const pickBtn = useRef<HTMLButtonElement>(null);
   useTitle(mode === 'all' && set ? set.name : `${fullText.titleZh || fullText.title}${partLabel ? ` (${partLabel})` : ''}`);
 
   const navigate = useNavigate();
@@ -193,6 +202,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   const [spacing, setSpacing] = useLineSpacing();
   const [width, setWidth] = useTextWidth();
   const [turn, setTurn] = useTurnMode();
+  const [follow, setFollow] = useFollowReading();
   // Turned a page at a time: only one text on the page, and never inside a sheet.
   const paged = turn === 'pages' && mode === 'single';
   // Only the text on the screen: a tap on the text where there is no word hides the bar and the foot, another brings them back.
@@ -235,14 +245,33 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
     }
   }
   useEffect(() => {
-    if (narrLine === null) return;
+    if (narrLine === null || follow === 'off') return;
     const el = document.getElementById(`line-${text.id}-${narrLine}`);
     if (!el) return;
     const r = el.getBoundingClientRect();
-    // Under the bar and the player at the top, or off the bottom: brought back, gently.
-    const pinned = pinnedBottom(120);
-    if (r.top < pinned + 8 || r.bottom > window.innerHeight - 24) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [narrLine, text.id]);
+    // In pages, turned to the page the line is on: a page is never left half turned.
+    const box = textBox.current;
+    if (paged && box) {
+      const w = box.clientWidth || 1;
+      const on = Math.floor((r.left - box.getBoundingClientRect().left + box.scrollLeft + 1) / w);
+      if (on !== Math.round(box.scrollLeft / w)) box.scrollTo({ left: on * w, behavior: 'smooth' });
+      return;
+    }
+    // Under the bar, or under the player at the bottom: brought back, gently.
+    const pinned = pinnedBottom(60);
+    const player = document.querySelector('.rd-dockbar:not([hidden]) .rd-dock')?.getBoundingClientRect().top ?? window.innerHeight;
+    if (r.top < pinned + 8 || r.bottom > player - 16) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [narrLine, text.id, follow, paged]);
+  // The player's height, for the cards of a tapped word or a held sentence to sit on it.
+  const dockBox = useRef<HTMLDivElement>(null);
+  const [dockHeight, setDockHeight] = useState(0);
+  useEffect(() => {
+    const el = dockBox.current;
+    if (!el || !listening) return;
+    const ro = new ResizeObserver(() => setDockHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [listening]);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => setRevealed(new Set()), [viewKey]);
 
@@ -318,7 +347,32 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   };
   const prevTarget = stepTarget(-1);
   const nextTarget = stepTarget(1);
+  // The chapter's end goes on to the next part, else the next chapter, named by its heading.
+  const finishNext: FinishNext | null = (() => {
+    if (!nextTarget || mode !== 'single') return null;
+    const to = address({ ...nextTarget, version: activeVersion });
+    if (nextTarget.page === page && nextTarget.part) return { label: 'Next part', name: `${chNum ?? page}.${nextTarget.part}`, to };
+    const head = chapterHead(versionOf(entries[nextTarget.page - 1]!, version), chapterAt(nextTarget.page - 1));
+    return { label: story ? 'Next chapter' : 'Next text', name: [head.kicker, head.zh].filter(Boolean).join(' '), to };
+  })();
   const goTo = (target: { page: number; part?: number }) => navigate(address({ ...target, version: activeVersion }));
+
+  // How far down, kept for the contents and the shelf; the end reached once is the chapter read.
+  useChapterProgress({
+    on: mode === 'single',
+    textId: progressKey,
+    pages: paged,
+    onEnd: () => {
+      if (activePart) {
+        const doneParas = partParas(activePart);
+        studyText(fullText.id, { parasRead: doneParas });
+        if (!fullText.read && allPartsRead(fullText, parts, doneParas)) markRead(fullText.id);
+      } else {
+        // Scrolled to the end is read: counted once a day, as the old tick did.
+        if (!fullText.read) markRead(fullText.id);
+      }
+    },
+  });
 
   // Where Read and Today offer to come back to.
   useEffect(() => {
@@ -482,18 +536,35 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   }
 
   return (
-    <div className="rd" ref={top} data-mode={mode} data-turn={paged ? 'pages' : undefined} data-calm={calm || undefined} style={{ '--reader-scale': settings.readerScale, '--rd-han': HAN_FONT_STACK[font], '--rd-lh': LINE_HEIGHT[spacing], '--rd-measure': TEXT_MEASURE[width] } as CSSProperties}>
+    <div className="rd" ref={top} data-mode={mode} data-turn={paged ? 'pages' : undefined} data-calm={calm || undefined} data-listening={(mode === 'single' && listening) || undefined} style={{ '--rd-dock-h': `${dockHeight}px`, '--reader-scale': settings.readerScale, '--rd-han': HAN_FONT_STACK[font], '--rd-lh': LINE_HEIGHT[spacing], '--rd-measure': TEXT_MEASURE[width] } as CSSProperties}>
       {/* The bar, stuck to the top and opaque from the screen's edge down. */}
       <div className="rd-pin no-print">
       <header className="rd-top">
         <Link className="rd-back" to={set ? paths.shelf(set.id) : paths.read()} aria-label={set ? `Back to ${bookTitle(set.name)}` : 'Back to Read'} title={set ? `Back to ${bookTitle(set.name)}` : 'Back to Read'}>
           <Icon name="back" size={24} />
         </Link>
-        <div className="rd-where">
-          {/* 楷体 for a Chinese name; a shelf named in English keeps the app's own type. */}
-          <b className={/\p{Script=Han}/u.test(barName) ? 'hanzi' : undefined}>{barName}</b>
-          <span>{where}</span>
-        </div>
+        {canPick ? (
+          // The chapter open now, and a tap away the book's chapters, dropped from here.
+          <button
+            ref={pickBtn}
+            className="rd-pick"
+            aria-haspopup="dialog"
+            aria-expanded={contents}
+            aria-label={`${where}. Choose another`}
+            title="Chapters"
+            onClick={() => setContents((c) => !c)}
+          >
+            <b className={/\p{Script=Han}/u.test(pickName) ? 'hanzi' : undefined}>{pickName}</b>
+            <span>{barName}{easier ? ', easier' : ''}</span>
+            <Icon name="down" size={18} />
+          </button>
+        ) : (
+          <div className="rd-where">
+            {/* 楷体 for a Chinese name; a shelf named in English keeps the app's own type. */}
+            <b className={/\p{Script=Han}/u.test(barName) ? 'hanzi' : undefined}>{barName}</b>
+            <span>{where}</span>
+          </div>
+        )}
         <span className="spacer" />
         {mode === 'single' && both && (
           <div className="rd-versions" role="group" aria-label="Version">
@@ -515,6 +586,17 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
             </button>
           </div>
         )}
+        {mode === 'single' && (
+          <button
+            className="rd-bar-listen"
+            aria-pressed={listening}
+            aria-label={listening ? 'Close the player' : 'Listen'}
+            title={listening ? 'Close the player' : 'Listen'}
+            onClick={listen}
+          >
+            <Icon name="listen" size={24} />
+          </button>
+        )}
         <AaMenu
           pinyin={pinyin}
           setPinyin={setPinyin}
@@ -533,6 +615,8 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
           setWidth={setWidth}
           turn={turn}
           setTurn={setTurn}
+          follow={follow}
+          setFollow={setFollow}
         />
         {/* A book's own ⋯ is on its page; a text on its own keeps one here. */}
         {!set && (
@@ -545,27 +629,6 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
           />
         )}
       </header>
-      {/* The narrator, under the bar and pinned with it: the bottom edge is
-          left to the text and to a tapped word's card. */}
-      {mode === 'single' && (
-        <div className="rd-dock" hidden={!listening}>
-          <DockPlayer
-            key={`${voice.current ? voice.current.n.key : String(voice.current)}:${activePart?.index ?? 'full'}`}
-            text={fullText}
-            reading={reading}
-            spoken={spoken}
-            narrated={voice.current}
-            lineRange={activePart ? [activePart.lineFrom, activePart.lineTo] : undefined}
-            onLine={setNarrLine}
-            onPlaying={setPlaying}
-            control={player}
-            onClose={() => {
-              player.current?.stop();
-              setListening(false);
-            }}
-          />
-        </div>
-      )}
       </div>
 
       <div className="rd-text" data-layout="paragraph" ref={textBox} onClickCapture={tapEdge} onClick={tapText}>
@@ -587,7 +650,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
               key={mode === 'single' ? viewKey : t.id}
               text={t}
               view={view}
-              reading={t.id === text.id && listening ? (narrLine ?? reading.at) : null}
+              reading={t.id === text.id && listening && follow === 'on' ? (narrLine ?? reading.at) : null}
               flash={t.id === text.id ? flash : null}
               revealed={t.id === text.id ? revealed : new Set()}
               onReveal={reveal}
@@ -644,13 +707,12 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
           <ChapterFinish
             text={text}
             onOpen={openSheet}
+            next={finishNext}
             part={
               activePart
                 ? ({
                     index: activePart.index,
                     total: activePart.total,
-                    nextLabel: activePart.index < activePart.total ? `${chNum ?? page}.${activePart.index + 1}` : null,
-                    nextTo: activePart.index < activePart.total ? address({ page, part: activePart.index + 1, version: activeVersion }) : null,
                     fullTo: address({ page, version: activeVersion }),
                   } satisfies PartFinishInfo)
                 : null
@@ -689,6 +751,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
           entries={entries}
           page={mode === 'single' ? page : 0}
           part={activePart?.index ?? null}
+          anchor={pickBtn.current}
           onClose={closeContents}
         />
       )}
@@ -699,13 +762,12 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
             <ChapterFinish
               text={text}
               onOpen={openSheet}
+              next={finishNext}
               part={
                 activePart
                   ? {
                       index: activePart.index,
                       total: activePart.total,
-                      nextLabel: activePart.index < activePart.total ? `${chNum ?? page}.${activePart.index + 1}` : null,
-                      nextTo: activePart.index < activePart.total ? address({ page, part: activePart.index + 1, version: activeVersion }) : null,
                       fullTo: address({ page, version: activeVersion }),
                     }
                   : null
@@ -740,26 +802,29 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
         </ChapterSheetView>
       )}
 
+      {/* The narrator, up from the bottom edge over the text while it is wanted.
+          It is there, hidden, from the start, so its recording is loaded before
+          Listen is tapped: iOS plays sound only in answer to a tap. */}
       {mode === 'single' && (
-        <ReaderFoot
-          textId={progressKey}
-          pages={paged}
-          onContents={set && (total > 1 || parts.length > 0) ? () => setContents(true) : null}
-          onPrev={prevTarget ? () => goTo(prevTarget) : null}
-          onNext={nextTarget ? () => goTo(nextTarget) : null}
-          prevLabel={activePart ? 'The part before' : story ? 'The chapter before' : 'The text before'}
-          nextLabel={activePart ? 'The next part' : story ? 'The next chapter' : 'The next text'}
-          onEnd={() => {
-            if (activePart) {
-              const doneParas = partParas(activePart);
-              studyText(fullText.id, { parasRead: doneParas });
-              if (!fullText.read && allPartsRead(fullText, parts, doneParas)) markRead(fullText.id);
-            } else {
-              // Scrolled to the end is read: counted once a day, as the old tick did.
-              if (!fullText.read) markRead(fullText.id);
-            }
-          }}
-        />
+        <div className="rd-dockbar no-print" hidden={!listening}>
+          <div className="rd-dock" ref={dockBox}>
+            <DockPlayer
+              key={`${voice.current ? voice.current.n.key : String(voice.current)}:${activePart?.index ?? 'full'}`}
+              text={fullText}
+              reading={reading}
+              spoken={spoken}
+              narrated={voice.current}
+              lineRange={activePart ? [activePart.lineFrom, activePart.lineTo] : undefined}
+              onLine={setNarrLine}
+              onPlaying={setPlaying}
+              control={player}
+              onClose={() => {
+                player.current?.stop();
+                setListening(false);
+              }}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

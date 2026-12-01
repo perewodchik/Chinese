@@ -1,18 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { chapterHead, chineseNumber, isFrontMatter, type Book } from '../../domain/bookshelf';
 import { chapterRollup, isPartRead, partProgressKey, splitChapter } from '../../domain/chapterParts';
 import type { ShelfEntry, TextSet } from '../../domain/text';
 import { paths } from '../../navigation/paths';
 import { Icon } from '../../ui/Icon';
-import { BookCover } from './BookCover';
 import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
 import './shelves.css';
 
 /**
- * The book's chapters, from the list button in the bar: a panel from the
- * left with the cover, then every chapter with where you are in it — read,
- * the one open now, or how many of its words are new to you. Chapters longer
+ * The book's chapters, dropped from the chapter's name in the bar: every
+ * chapter with where you are in it — read, the one open now, or how long it
+ * is — scrolled to the one open now. A tap outside, Escape or the name in the
+ * bar again puts it away. Across a phone; under the name on a wider screen. Chapters longer
  * than 450 characters expand into their derived sub-parts (e.g. 3.1, 3.2)
  * while the full chapter stays on the parent row.
  */
@@ -22,6 +22,7 @@ export function BookContents({
   entries,
   page,
   part,
+  anchor,
   onClose,
 }: {
   set: TextSet;
@@ -31,6 +32,8 @@ export function BookContents({
   page: number;
   /** 1-based part number open now, or null when viewing the full chapter */
   part: number | null;
+  /** the bar's button it drops from */
+  anchor: HTMLElement | null;
   onClose: () => void;
 }) {
   const story = book.kind === 'story';
@@ -44,20 +47,20 @@ export function BookContents({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // Measured once on opening: the bar does not move while it is open.
+  const box = anchor?.closest('.rd-top')?.getBoundingClientRect();
+  const at = anchor?.getBoundingClientRect();
+  const place = { '--toc-top': `${Math.round(box?.bottom ?? 56)}px`, '--toc-left': `${Math.round(Math.max(8, (at?.left ?? 8) - 8))}px` } as CSSProperties;
+
   let n = 0;
   return (
-    <div className="rd-toc-scrim" onClick={onClose}>
+    <div className="rd-toc-scrim" style={place} onClick={onClose}>
       <nav className="rd-toc" role="dialog" aria-modal="true" aria-label="Chapters" onClick={(e) => e.stopPropagation()}>
         <div className="rd-toc-body">
-          <header className="rd-toc-head">
-            <BookCover book={book} width={64} />
-            <span>
-              <b className={/\p{Script=Han}/u.test(book.title) ? 'hanzi' : undefined}>{book.title}</b>
-              <small>
-                {story ? `${entries.filter((e) => !isFrontMatter(e.main)).length} chapters` : `${entries.length} texts`}
-              </small>
-            </span>
-          </header>
+          <p className="rd-toc-head">
+            <b className={/\p{Script=Han}/u.test(book.title) ? 'hanzi' : undefined}>{book.title}</b>
+            <span>{story ? `${entries.filter((e) => !isFrontMatter(e.main)).length} chapters` : `${entries.length} texts`}</span>
+          </p>
           <ol className="rd-toc-list">
             {entries.map((e, i) => {
               const front = story && isFrontMatter(e.main);
@@ -142,14 +145,6 @@ export function BookContents({
               );
             })}
           </ol>
-        </div>
-        <div className="rd-toc-foot">
-          <Link className="btn quiet" to={paths.shelf(set.id)}>
-            The book’s page
-          </Link>
-          <button className="btn tonal" onClick={onClose}>
-            Close
-          </button>
         </div>
       </nav>
     </div>
