@@ -1285,7 +1285,7 @@
 
 .book-row-main {
   display: grid;
-  grid-template-columns: 1.8em minmax(0, 1fr) auto;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   min-height: 56px;
@@ -1302,6 +1302,16 @@
   font-size: 19px;
   color: var(--ink-3);
   text-align: center;
+  white-space: nowrap;
+}
+
+/* 二十一 and on keep to one line in the number's column. */
+.book-row-n[data-len='3'] {
+  font-size: 14px;
+}
+
+.book-row-n[data-len='4'] {
+  font-size: 11px;
 }
 
 .book-row[data-state='now'] .book-row-n {
@@ -1468,6 +1478,25 @@
 .book-row-state .now {
   color: var(--accent);
   font-weight: 500;
+}
+
+/* A row's ⋯: mark it read or not read, write it out. */
+.book-row-more {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.book-row-more:hover,
+.book-row-more[aria-expanded='true'] {
+  background: var(--card-2);
+  color: var(--ink);
 }
 
 .book-row-write {

@@ -12,7 +12,7 @@ import { oneOf, useQuery } from '../../navigation/query';
 // R5: the PDF code (pdf-lib and the fonts) comes only when something is printed.
 const pdfRender = () => import('../../pdf/render');
 import { downloadText, safeFileName } from '../../platform/files';
-import { deleteSet, renameSet } from '../../store/commands';
+import { deleteSet, renameSet, setTextRead, studyText } from '../../store/commands';
 import { useStore } from '../../store/store';
 import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
@@ -24,7 +24,7 @@ import { readerSheet } from './readerSheet';
 import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
 import { useStartSession } from './startSession';
 import { bookcase, bookOf, chapterHead, chineseNumber, isFrontMatter } from '../../domain/bookshelf';
-import { chapterRollup, isPartRead, partProgressKey, splitChapter } from '../../domain/chapterParts';
+import { chapterRollup, isPartRead, partParas, partProgressKey, splitChapter } from '../../domain/chapterParts';
 import { BookWords, type BookWord, type Chapter } from './BookStudy';
 import { shelveBook } from '../../store/commands';
 import { BookCover } from './BookCover';
@@ -328,7 +328,7 @@ export function ShelfPage() {
                 return (
                   <li key={e.main.id} className={parts.length ? 'book-row book-row-tree' : 'book-row'} data-state={state}>
                     <Link className="book-row-main" to={paths.reading(set.id, { page: i + 1 })}>
-                      <span className="book-row-n hanzi" aria-hidden>
+                      <span className="book-row-n hanzi" data-len={String(front ? 1 : story ? chineseNumber(num).length : String(num).length)} aria-hidden>
                         {front ? '序' : story ? chineseNumber(num) : num}
                       </span>
                       <span className={rollup ? 'book-row-title book-row-title-tree' : 'book-row-title'}>
@@ -364,9 +364,15 @@ export function ShelfPage() {
                       </span>
                     </Link>
                     {!front ? (
-                      <Link className="book-row-write hanzi" to={`${paths.reading(set.id, { page: i + 1 })}#write`} aria-label={`Write out ${e.main.titleZh || e.main.title}`} title="Write it out">
-                        写
-                      </Link>
+                      <RowMenu
+                        name={e.main.titleZh || e.main.title}
+                        done={state === 'done'}
+                        writeTo={`${paths.reading(set.id, { page: i + 1 })}#write`}
+                        onRead={(read) => {
+                          if (read) setTextRead(primary.id, true);
+                          else for (const t of new Set([e.main, e.easier, e.original].filter((x): x is GeneratedText => Boolean(x)))) setTextRead(t.id, false);
+                        }}
+                      />
                     ) : (
                       <span />
                     )}
@@ -396,14 +402,19 @@ export function ShelfPage() {
                                   )}
                                 </span>
                               </Link>
-                              <Link
-                                className="book-row-write book-subrow-write hanzi"
-                                to={`${paths.reading(set.id, { page: i + 1, part: p.index })}#write`}
-                                aria-label={`Write out chapter ${partNum}`}
-                                title="Write it out"
-                              >
-                                写
-                              </Link>
+                              <RowMenu
+                                name={`chapter ${partNum}`}
+                                done={pDone}
+                                writeTo={`${paths.reading(set.id, { page: i + 1, part: p.index })}#write`}
+                                onRead={(read) => {
+                                  if (read) return studyText(primary.id, { parasRead: partParas(p) });
+                                  if (!primary.read) return setTextRead(primary.id, false, partParas(p));
+                                  // The whole chapter was read: the other parts stay read.
+                                  setTextRead(primary.id, false);
+                                  const others = parts.filter((q) => q.index !== p.index).flatMap(partParas);
+                                  if (others.length) studyText(primary.id, { parasRead: others });
+                                }}
+                              />
                             </li>
                           );
                         })}
@@ -434,6 +445,29 @@ export function ShelfPage() {
       {tab === 'notes' && <BookNotes setId={set.id} entries={entries} numbers={numbers} story={story} />}
       {tab === 'grammar' && <BookGrammar setId={set.id} entries={entries} numbers={numbers} story={story} />}
     </div>
+  );
+}
+
+/**
+ * A chapter's (or a part's) ⋯ on its row: marked read or not read by hand,
+ * and written out. Marking read is not a reading: it counts nothing on the
+ * day, as the reader's own end of a chapter does.
+ */
+function RowMenu({ name, done, writeTo, onRead }: { name: string; done: boolean; writeTo: string; onRead: (read: boolean) => void }) {
+  const navigate = useNavigate();
+  return (
+    <Menu label={<Icon name="more" size={20} />} title={`More for ${name}`} className="book-row-more" floating>
+      {(close) => (
+        <>
+          <button role="menuitem" className="btn ghost sm" onClick={() => (close(), onRead(!done))}>
+            {done ? 'Mark as not read' : 'Mark as read'}
+          </button>
+          <button role="menuitem" className="btn ghost sm" onClick={() => (close(), navigate(writeTo))}>
+            Write it out
+          </button>
+        </>
+      )}
+    </Menu>
   );
 }
 

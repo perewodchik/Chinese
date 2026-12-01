@@ -2837,6 +2837,20 @@ a.rd-more-row {
   color: var(--ink-2);
 }
 
+/* 十二 and 二十一 stay on one line inside the circle, a size smaller for each character more. */
+.rd-toc-badge[data-len='2'] {
+  font-size: 15px;
+}
+
+.rd-toc-badge[data-len='3'] {
+  font-size: 11.5px;
+  letter-spacing: -0.5px;
+}
+
+.rd-toc-badge {
+  white-space: nowrap;
+}
+
 .rd-toc-row[aria-current='page'] .rd-toc-badge {
   background: var(--accent);
   color: var(--on-accent);

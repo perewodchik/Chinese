@@ -189,7 +189,7 @@ export function addTexts(
 
 export const deleteText = (id: string) => dispatch({ type: 'text/delete', id });
 
-export const setTextRead = (id: string, read: boolean) => dispatch({ type: 'text/setRead', id, read });
+export const setTextRead = (id: string, read: boolean, paras?: number[]) => dispatch({ type: 'text/setRead', id, read, ...(paras ? { paras } : {}) });
 
 /**
  * Another time through the same passage.

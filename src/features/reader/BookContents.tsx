@@ -82,7 +82,7 @@ export function BookContents({
                     aria-current={nowFull ? 'page' : undefined}
                     onClick={onClose}
                   >
-                    <span className="rd-toc-badge hanzi" data-read={(read && !nowAny) || undefined} aria-hidden>
+                    <span className="rd-toc-badge hanzi" data-read={(read && !nowAny) || undefined} data-len={story && !front ? chineseNumber(num).length : String(num).length} aria-hidden>
                       {/* The chapter open now shows its number, read or not: it is where you are. */}
                       {read && !nowAny ? <Icon name="check" size={18} /> : front ? <Icon name="book" size={18} /> : story ? chineseNumber(num) : num}
                     </span>

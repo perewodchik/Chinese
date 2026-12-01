@@ -333,3 +333,34 @@ describe('text collections', () => {
     assert.deepEqual(taughtTexts([easy, book, text('x', 'a', 3)]).map((t) => t.id), ['e', 'x']);
   });
 });
+
+describe('marking a text read or not read by hand', () => {
+  const withParas = (paras: number[], read = false): AppState => ({
+    ...emptyState(),
+    texts: [
+      {
+        id: 'a1', title: 'A', titleZh: '甲', topic: '', length: 'short', level: 'edge', genre: 'story', createdAt: 1, model: 't',
+        lines: [], vocab: [], questions: [], grammar: [], note: '', teach: [], glosses: {}, basis: [],
+        read, study: { parasRead: paras, heard: 1 },
+      },
+    ],
+  });
+  const a1 = (s: AppState) => s.texts.find((t) => t.id === 'a1')!;
+
+  it('takes every part read with it when not read', () => {
+    const s = run(withParas([0, 1, 2, 3], true), { type: 'text/setRead', id: 'a1', read: false });
+    assert.equal(a1(s).read, false);
+    assert.deepEqual(a1(s).study, { heard: 1 });
+  });
+
+  it('takes only the named part when given its paragraphs', () => {
+    const s = run(withParas([0, 1, 2, 3]), { type: 'text/setRead', id: 'a1', read: false, paras: [2, 3] });
+    assert.deepEqual(a1(s).study?.parasRead, [0, 1]);
+  });
+
+  it('keeps two parts marked not read in a row as two changes', () => {
+    const one: Action = { type: 'text/setRead', id: 'a1', read: false, paras: [0] };
+    const two: Action = { type: 'text/setRead', id: 'a1', read: false, paras: [1] };
+    assert.equal(coalesce(one, two), null);
+  });
+});

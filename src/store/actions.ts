@@ -96,7 +96,8 @@ export type Action =
   | { type: 'sheet/discard'; id: string }
   | { type: 'text/add'; texts: GeneratedText[]; newSet: TextSet | null }
   | { type: 'text/delete'; id: string }
-  | { type: 'text/setRead'; id: string; read: boolean }
+  /** read, or not read: unread takes the parts' paragraphs read with it, or only `paras` when given (one part of a chapter) */
+  | { type: 'text/setRead'; id: string; read: boolean; paras?: number[] }
   | { type: 'text/markRead'; id: string; at: number }
   | { type: 'set/rename'; id: string; name: string }
   | { type: 'set/shelf'; id: string; shelf: string | null }
@@ -345,7 +346,14 @@ export function reduce(state: AppState, action: Action): AppState {
     case 'text/setRead':
       return {
         ...state,
-        texts: state.texts.map((t) => (t.id === action.id ? { ...t, read: action.read } : t)),
+        texts: state.texts.map((t) => {
+          if (t.id !== action.id) return t;
+          if (action.read || !t.study?.parasRead) return { ...t, read: action.read };
+          const drop = action.paras ? new Set(action.paras) : null;
+          const left = drop ? t.study.parasRead.filter((p) => !drop.has(p)) : [];
+          const { parasRead: _gone, ...study } = t.study;
+          return { ...t, read: false, study: left.length ? { ...study, parasRead: left } : study };
+        }),
       };
 
     case 'text/markRead':
@@ -622,7 +630,8 @@ export function coalesce(last: Action, next: Action): Action | null {
     case 'collection/reorder':
       return last.type === 'collection/reorder' && last.id === next.id ? next : null;
     case 'text/setRead':
-      return last.type === 'text/setRead' && last.id === next.id ? next : null;
+      // Not when either names paragraphs: two parts marked not read are two changes.
+      return last.type === 'text/setRead' && last.id === next.id && !last.paras && !next.paras ? next : null;
     case 'video/patch':
       return last.type === 'video/patch' && last.id === next.id
         ? {
