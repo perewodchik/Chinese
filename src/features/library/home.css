@@ -48,14 +48,16 @@
 }
 
 /* A list's characters, in a line that fades out rather than cutting one in two. */
+/* A list's first characters: the thing to see in the row, so in full ink and
+   at reading size, the list's name over them in the app's own type. */
 .lib-strip {
-  font-size: 21px;
-  line-height: 1.3;
-  letter-spacing: 2px;
+  font-size: 27px;
+  line-height: 1.35;
+  letter-spacing: 3px;
   white-space: nowrap;
   overflow: hidden;
-  color: var(--ink-2);
-  mask-image: linear-gradient(to right, #000 80%, transparent);
+  color: var(--ink);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
 }
 
 .lib-bar {
