@@ -549,3 +549,175 @@
   gap: 4px;
   padding-left: 10px;
 }
+
+/* ---------------------------------------------- the 1000 commonest words */
+.lib-common {
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.lib-common-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lib-common-head b {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lib-common-line {
+  margin: 2px 0 12px;
+  color: var(--ink-2);
+}
+
+/* A column a hundred, as high as it is known, each a tap from its hundred. */
+.lib-cols-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  height: 64px;
+}
+
+.lib-cols-bar a {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.lib-cols-bar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  background: var(--jade);
+}
+
+.lib-cols-n {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lib-common-next {
+  margin: 14px 0 6px;
+}
+
+.lib-common-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lib-common-words button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.lib-common-go {
+  margin-top: 14px;
+}
+
+/* ------------------------------------------------ books and topics, sideways */
+.lib-slider {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.lib-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.lib-book,
+.lib-topic {
+  flex: none;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.lib-book {
+  width: 104px;
+}
+
+.lib-book b {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.lib-topic {
+  width: 150px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.lib-topic-zh {
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lib-topic b {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-share {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.lib-share > i {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+}
+
+/* The levels, a tap from each: yours chosen at first. */
+.seg.lib-bands {
+  flex-wrap: nowrap;
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: 10px;
+}

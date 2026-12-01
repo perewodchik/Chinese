@@ -17,9 +17,11 @@ import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { useTitle } from '../../ui/useTitle';
 import { useLibrary } from '../shared/library';
-import { FromTexts } from './FromTexts';
-import { bandSet, FROM_TEXT, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
+import { bandSet, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
 import { CharTile, WordRow } from './SetPage';
+import { BookCover } from '../shared/BookCover';
+import { commonWords, hundredsKnown } from './commonWords';
+import { freshLine, useBookWords } from './BookWordsPage';
 import './home.css';
 
 /** How many characters a search shows before All, and at most. */
@@ -81,7 +83,6 @@ export function LibraryHome() {
   // Kept in the address (?q=) as it is typed, so a reload finds the same search.
   const [query, setQuery] = useQuery();
   const [q, setQ] = useState(() => query.get('q') ?? '');
-  const [allTopics, setAllTopics] = useState(false);
   const [allLists, setAllLists] = useState(false);
 
   const bands = useMemo(() => HSK_BANDS.map((b) => withList(bandSet(lib, b.id), collections)), [lib, collections]);
@@ -92,10 +93,11 @@ export function LibraryHome() {
     return own ? withList(own, collections) : null;
   }, [lib, collections, texts]);
   const topics = useMemo(() => topicSets(lib).map((t) => withList(t, collections)), [lib, collections]);
-  const [otherLevels, setOtherLevels] = useState(false);
   const levelSet = bands.find((b) => b.id === `hsk-${band}`) ?? bands[0]!;
+  // Another level looked at here, without changing yours (Settings does that).
+  const [pickedBand, setPickedBand] = useState<string | null>(null);
+  const shownBand = bands.find((b) => b.id === pickedBand) ?? levelSet;
   const mine = useMemo(() => ownLists(collections), [collections]);
-  const fromTexts = useMemo(() => collections.filter((c) => FROM_TEXT.test(c.name)), [collections]);
 
   const found = useMemo(() => {
     const typed = q.trim();
@@ -124,7 +126,6 @@ export function LibraryHome() {
     navigate(paths.collection(c.id, 'items'));
   }
 
-  const shownTopics = allTopics ? topics : topics.slice(0, 4);
   // Newest first: the three made last, the rest behind All.
   const newest = useMemo(() => [...mine].reverse(), [mine]);
   const shownLists = allLists ? newest : newest.slice(0, 3);
@@ -268,52 +269,46 @@ export function LibraryHome() {
         <>
           <div className="lib-cols">
             <div>
-              {/* B2: what people come for first — where they are — then what to learn from. */}
+              {/* What to learn next first: the commonest words, then your books' and the topics, then your level. */}
+              <CommonCard />
+
+              <BooksSlider />
+
               <section className="block">
-                <h2 className="block-title">Your level</h2>
-                <LevelCard set={levelSet} progress={progress(levelSet)} band={band} />
-                <button className="btn quiet sm lib-other" aria-expanded={otherLevels} onClick={() => setOtherLevels((o) => !o)}>
-                  Other levels
-                  <Icon name="chevron" size={14} className="lib-other-chevron" />
-                </button>
-                {otherLevels && (
-                  <div className="list">
-                    {bands
-                      .filter((b) => b.id !== levelSet.id)
-                      .map((s) => (
-                        <BandRow key={s.id} set={s} progress={progress(s)} now={false} />
-                      ))}
-                  </div>
-                )}
+                <h2 className="block-title">Topics</h2>
+                <div className="lib-slider" role="list">
+                  {topics.map((t) => {
+                    const p = progress(t);
+                    const total = t.chars.length + t.words.length;
+                    const known = p.levels[2] + p.levels[3];
+                    return (
+                      <Link key={t.id} role="listitem" className="lib-topic" to={paths.librarySet(t.id)}>
+                        <span className="hanzi lib-topic-zh" aria-hidden>
+                          {(t.chars.length ? t.chars : t.words).slice(0, 3).join('')}
+                        </span>
+                        <b>{t.name}</b>
+                        <span className="small muted">
+                          {known} of {total} known
+                        </span>
+                        <i className="lib-share" aria-hidden>
+                          <i style={{ width: `${Math.round((known / Math.max(1, total)) * 100)}%` }} />
+                        </i>
+                      </Link>
+                    );
+                  })}
+                </div>
               </section>
 
-              {(ownWords || fromTexts.length > 0) && (
-                <section className="block">
-                  <h2 className="block-title">Words from your texts</h2>
-                  {ownWords && (
-                    <div className="list">
-                      <SetRow set={ownWords} progress={progress(ownWords)} strip />
-                    </div>
-                  )}
-                  {fromTexts.length > 0 && <FromTexts lists={fromTexts} />}
-                </section>
-              )}
-
               <section className="block">
-                <div className="block-head">
-                  <h2 className="block-title">Topics</h2>
-                  <span className="spacer" />
-                  {topics.length > 4 && (
-                    <button className="btn quiet sm lib-more" onClick={() => setAllTopics((a) => !a)}>
-                      {allTopics ? 'Fewer' : `All ${topics.length}`}
+                <h2 className="block-title">HSK levels</h2>
+                <div className="seg lib-bands" role="group" aria-label="HSK level">
+                  {bands.map((b) => (
+                    <button key={b.id} aria-pressed={b.id === shownBand.id} onClick={() => setPickedBand(b.id)}>
+                      {b.id === 'hsk-7' ? '7–9' : b.id.replace('hsk-', '')}
                     </button>
-                  )}
-                </div>
-                <div className="list">
-                  {shownTopics.map((s) => (
-                    <SetRow key={s.id} set={s} progress={progress(s)} strip />
                   ))}
                 </div>
+                <LevelCard set={shownBand} progress={progress(shownBand)} band={Number(shownBand.id.replace('hsk-', ''))} />
               </section>
             </div>
 
@@ -440,23 +435,6 @@ function LevelCard({ set, progress, band }: { set: LibSet; progress: ReturnType<
   );
 }
 
-function BandRow({ set, progress, now }: { set: LibSet; progress: ReturnType<ReturnType<typeof useSetProgress>>; now: boolean }) {
-  return (
-    <Link className="lib-band" to={paths.librarySet(set.id)}>
-      <span className="lib-band-n">{set.name.replace('HSK ', '')}</span>
-      <span className="grow">
-        <span className="lib-band-line">
-          <span>
-            {progress.chars} of {set.chars.length.toLocaleString('en')} characters · {progress.words} of {set.words.length.toLocaleString('en')} words
-          </span>
-          {now && <span className="lib-now">Your level</span>}
-        </span>
-        <Bar levels={progress.levels} />
-      </span>
-      <Icon name="chevron" className="muted" />
-    </Link>
-  );
-}
 
 /**
  * Printed sheets waiting to be marked, under Your lists (B1): one line, "2
@@ -498,5 +476,97 @@ function SheetsToMark({ sheets }: { sheets: PrintedSheet[] }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * The 1000 commonest words, first on the page: a column a hundred, as high
+ * as it is known, each a tap from its hundred; the next words not known yet,
+ * each a tap from its drawer; and on to the first hundred not all known.
+ *
+ * States: nothing known yet (every column at its floor); all known (on to
+ * the first hundred, to go over it).
+ */
+function CommonCard() {
+  const lib = useLibrary();
+  const know = useWordKnowledge();
+  const openItem = useOpenItem();
+  const all = useMemo(() => commonWords(lib), [lib]);
+  const { shares, next } = useMemo(() => hundredsKnown(all, know), [all, know]);
+  const known = shares.reduce((n, s) => n + s.known, 0);
+  const met = useMemo(() => all.filter((w) => know.level(w.w) === 1).length, [all, know]);
+  const fresh = useMemo(() => all.filter((w) => know.level(w.w) === 0).slice(0, 5), [all, know]);
+  if (!all.length) return null;
+  return (
+    <section className="block">
+      <h2 className="block-title">The words to know first</h2>
+      <div className="lib-common">
+        <div className="lib-common-head">
+          <b>{all.length} commonest words</b>
+          <Link className="btn quiet sm" to={paths.commonWords(next)}>
+            Open
+          </Link>
+        </div>
+        <p className="small lib-common-line">
+          {known ? `You know ${known}${met ? ` and have met ${met}` : ''}.` : 'None marked known yet.'} Tap a hundred to work through it.
+        </p>
+        <div className="lib-cols-bar" role="group" aria-label="Each hundred, how much of it you know">
+          {shares.map((sh, i) => (
+            <Link key={i} to={paths.commonWords(i)} aria-label={`Words ${i * 100 + 1} to ${(i + 1) * 100}: ${sh.known} of ${sh.total} known`}>
+              <i style={{ height: `${Math.max(6, Math.round(sh.share * 100))}%` }} />
+            </Link>
+          ))}
+        </div>
+        <div className="lib-cols-n" aria-hidden>
+          {shares.map((_, i) => (
+            <span key={i}>{i + 1}</span>
+          ))}
+        </div>
+        {fresh.length > 0 && (
+          <>
+            <p className="tiny muted lib-common-next">Next words not known yet</p>
+            <div className="lib-common-words">
+              {fresh.map((w) => (
+                <button key={w.w} className="hanzi" lang="zh" onClick={() => openItem(wordId(w.w))} aria-label={`${w.w}, ${w.py}: ${w.d}`}>
+                  {w.w}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <Link className="btn primary lib-common-go" to={paths.commonWords(next)}>
+          Go on with {next * 100 + 1}–{(next + 1) * 100}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Your books' words, a cover each along a slider, the one being read first; All opens them all. */
+function BooksSlider() {
+  const books = useBookWords();
+  if (!books.length) return null;
+  return (
+    <section className="block">
+      <div className="block-head">
+        <h2 className="block-title">Words from your books</h2>
+        <span className="spacer" />
+        <Link className="btn quiet sm lib-more" to={paths.bookWords()}>
+          All {books.length}
+        </Link>
+      </div>
+      <div className="lib-slider" role="list">
+        {books.map((b) => (
+          <Link key={b.book.set.id} role="listitem" className="lib-book" to={paths.bookWordsOf(b.book.set.id)} aria-label={`${b.book.title}: ${freshLine(b)}`}>
+            <BookCover book={b.book} width={104} bookmark={b.reading} />
+            <b>{freshLine(b)}</b>
+            <span className="small muted">{b.words.length} words in it</span>
+            <i className="lib-share" aria-hidden>
+              <i style={{ width: `${Math.round(((b.words.length - b.fresh) / b.words.length) * 100)}%` }} />
+            </i>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

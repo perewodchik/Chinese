@@ -6,6 +6,8 @@ import { RecoverPage } from '../features/auth/RecoverPage';
 import { WorldRoute } from '../features/world/WorldRoute';
 import { LibraryHome } from '../features/library/LibraryHome';
 import { SetPage } from '../features/library/SetPage';
+import { CommonWordsPage } from '../features/library/CommonWordsPage';
+import { BookWordsPage, OneBookWordsPage } from '../features/library/BookWordsPage';
 import { AddTextPage } from '../features/reader/AddTextPage';
 import { ReaderPage } from '../features/reader/ReaderPage';
 import { ReadPage } from '../features/reader/ReadPage';
@@ -187,6 +189,9 @@ export const router = createBrowserRouter([
               { path: 'library/lists/build/:step?', element: <BuildListPage /> },
               { path: 'library/lists/:collectionId/:tab?', element: <CollectionPage /> },
               { path: 'library/paper', element: <PaperPage /> },
+              { path: 'library/common', element: <CommonWordsPage /> },
+              { path: 'library/books', element: <BookWordsPage /> },
+              { path: 'library/books/:setId', element: <OneBookWordsPage /> },
               { path: 'library/:setId', element: <SetPage /> },
               { path: 'families/:radical?', element: <FamiliesPage /> },
               { path: 'play', element: <PlayPage /> },

@@ -30,6 +30,22 @@ import build_data  # noqa: E402
 import hsk_words  # noqa: E402
 
 TOP = 1000
+
+# Where Tatoeba's sentences use the character in a reading the word is not:
+# 地 is dì, "ground", but its sentences have the particle de (高兴地玩); 得 is
+# the particle de, but 你得走了 is děi; every sentence for 间 is 时间. These
+# three get sentences written for the reading they are listed with.
+OVERRIDE = {
+    "地": [("他坐在地上。", "tā zuò zài dì shang", "He is sitting on the ground."),
+           ("地上有一本书。", "dì shang yǒu yì běn shū", "There is a book on the floor."),
+           ("这块地很大。", "zhè kuài dì hěn dà", "This piece of land is very big.")],
+    "得": [("她跑得很快。", "tā pǎo de hěn kuài", "She runs fast."),
+           ("你说得很好。", "nǐ shuō de hěn hǎo", "You speak very well."),
+           ("他写得很漂亮。", "tā xiě de hěn piào liang", "He writes beautifully.")],
+    "间": [("这间房子很大。", "zhè jiān fáng zi hěn dà", "This room is very big."),
+           ("我住在那间屋子里。", "wǒ zhù zài nà jiān wū zi li", "I live in that room."),
+           ("这间教室很新。", "zhè jiān jiào shì hěn xīn", "This classroom is new.")],
+}
 EXAMPLES = 3
 OUT = os.path.join(build_data.ROOT, "public", "data", "words.json")
 
@@ -89,6 +105,8 @@ def main() -> None:
             keys.add(k)
             have.append({"zh": zh, "py": build_data.sentence_pinyin(zh, chosen, char_py), "en": en})
             added += 1
+        if w["w"] in OVERRIDE:
+            have = [{"zh": zh, "py": py, "en": en} for zh, py, en in OVERRIDE[w["w"]]]
         if have:
             w["ex"] = have
         if len(have) < 2:

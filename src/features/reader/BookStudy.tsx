@@ -1,3 +1,4 @@
+import type { BookWord } from '../shared/bookWords';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { charId, type ItemId } from '../../domain/ids';
@@ -23,13 +24,7 @@ export interface Chapter {
   state: 'done' | 'now' | 'new' | 'open';
 }
 
-export interface BookWord {
-  w: string;
-  py: string;
-  d: string;
-  /** the chapter it first comes in, -1 for none */
-  at: number;
-}
+export type { BookWord } from '../shared/bookWords';
 
 const counts4 = (levels: Level[]) => {
   const out = [0, 0, 0, 0];

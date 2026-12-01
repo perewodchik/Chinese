@@ -1,0 +1,357 @@
+/* ---------------------------------------------------------- a list of words
+   The 1000 commonest, a book's words, a topic's: a row a word, its sentences
+   under it. See WordList.tsx. */
+
+/* The four counts that are the filter: the name over how many. */
+.seg.wl-show {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wl-show button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 4px 2px;
+  line-height: 1.15;
+}
+
+.wl-show button span {
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+
+.wl-show button small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One row, its height kept whether choosing or not. */
+.wl-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
+/* Select and Done in the same width. */
+.wl-choose {
+  min-width: 84px;
+  justify-content: center;
+}
+
+.wl-all[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.wl-said {
+  margin: 4px 0 6px;
+}
+
+.wl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wl-row + .wl-row {
+  border-top: 1px solid var(--line);
+}
+
+.wl-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The word, its reading and meaning: one button, the drawer a tap away (or chosen, when choosing). */
+.wl-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 32px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wl-n {
+  justify-self: end;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-tick {
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line-2);
+  border-radius: 7px;
+  color: var(--on-accent);
+}
+
+.wl-tick[data-on] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.wl-zh {
+  font-size: 30px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.wl-said-it {
+  min-width: 0;
+  display: grid;
+}
+
+.wl-py {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--py);
+}
+
+.wl-d {
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* How well it is known: the bars and the level's name in one fixed cell, a tap steps it. */
+.wl-level {
+  flex: none;
+  width: 64px;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-3);
+  font: 400 11.5px/1.1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wl-level:hover {
+  background: var(--card-2);
+}
+
+/* Its sentences under it, in from the number's column. */
+.wl-ex {
+  list-style: none;
+  margin: -2px 0 12px 42px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.wl-ex li {
+  display: grid;
+  gap: 1px;
+}
+
+.wl-ex .hanzi {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.wl-ex-py {
+  font-size: 12.5px;
+  color: var(--py);
+}
+
+.wl-ex-en {
+  font-family: var(--read);
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.wl-more {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+}
+
+/* The chosen words' actions, along the foot while choosing. */
+.wl-bar {
+  flex-wrap: nowrap;
+  margin-top: 16px;
+}
+
+.wl-bar-count {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------- the 1000 commonest words */
+/* A list reads at a book's width on an iPad, not across the whole screen. */
+.common-page {
+  max-width: 760px;
+}
+
+.common-title {
+  margin: 4px 0 6px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.common-lede {
+  margin: 0 0 14px;
+  font-family: var(--read);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* The hundreds, along a strip that scrolls sideways on a phone; each with how much of it is known. */
+.common-hundreds {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--gutter)) 12px;
+  padding: 0 var(--gutter) 2px;
+  scrollbar-width: none;
+}
+
+.common-hundreds::-webkit-scrollbar {
+  display: none;
+}
+
+.common-hundreds button {
+  flex: none;
+  width: 84px;
+  height: 50px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-2);
+  font: 500 13px var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.common-hundreds button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.common-share {
+  display: block;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.common-share > i {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+}
+
+.common-hundreds button[aria-pressed='true'] .common-share {
+  background: color-mix(in srgb, var(--on-accent) 30%, transparent);
+}
+
+.common-hundreds button[aria-pressed='true'] .common-share > i {
+  background: var(--on-accent);
+}
+
+/* ------------------------------------------------------ words from your books */
+.bw-books {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.bw-books li + li {
+  border-top: 1px solid var(--line);
+}
+
+.bw-book {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bw-book-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.bw-book-text b {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.bw-book-text b.hanzi {
+  font: 400 21px/1.3 var(--han);
+}
+
+.bw-share {
+  width: 100%;
+  max-width: 220px;
+  margin-top: 4px;
+}
+
+.bw-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 4px 0 14px;
+}
+
+.bw-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.bw-title.hanzi {
+  font: 400 30px/1.2 var(--han);
+}
+
+/* Chapters five at a time: a label each, as wide as it needs. */
+.bw-chapters button {
+  width: auto;
+  height: 40px;
+  padding: 0 14px;
+}

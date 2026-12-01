@@ -2,8 +2,7 @@ import { ask, askText } from '../../ui/dialogs';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { DEFAULT_SCOPE, type Collection } from '../../domain/collection';
-import { charId, isCharId, isWordId, idValue, type ItemId } from '../../domain/ids';
-import { firstSense } from '../../domain/library';
+import { charId, idValue, type ItemId } from '../../domain/ids';
 import { defaultSheet } from '../../domain/sheet';
 import { fromBook, hanziIn, isHanzi, shelfEntries, shelve, taughtTexts, type GeneratedText, type ShelfEntry, liveMarks } from '../../domain/text';
 import { paths, type ShelfTab } from '../../navigation/paths';
@@ -25,9 +24,10 @@ import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
 import { useStartSession } from './startSession';
 import { bookcase, bookOf, chapterHead, chineseNumber, isFrontMatter } from '../../domain/bookshelf';
 import { chapterRollup, isPartRead, partParas, partProgressKey, splitChapter } from '../../domain/chapterParts';
-import { BookWords, type BookWord, type Chapter } from './BookStudy';
+import { BookWords, type Chapter } from './BookStudy';
+import { shelfWords } from '../shared/bookWords';
 import { shelveBook } from '../../store/commands';
-import { BookCover } from './BookCover';
+import { BookCover } from '../shared/BookCover';
 import { BookNarrate } from './BookNarrate';
 import './shelves.css';
 import { PublishSheet } from './PublishSheet';
@@ -471,25 +471,6 @@ function RowMenu({ name, done, writeTo, onRead }: { name: string; done: boolean;
   );
 }
 
-/** Every word a shelf's texts list, and every word chosen to learn on it, once each. */
-function shelfWords(list: GeneratedText[], study: ItemId[], lib: ReturnType<typeof useLibrary>): BookWord[] {
-  const out = new Map<string, BookWord>();
-  list.forEach((t, at) => {
-    for (const v of t.vocab) if (!out.has(v.w)) out.set(v.w, { w: v.w, py: v.py, d: v.d, at });
-  });
-  for (const id of study) {
-    const w = idValue(id);
-    if (out.has(w)) continue;
-    if (isWordId(id)) {
-      const e = lib.byWord.get(w);
-      out.set(w, { w, py: e?.py ?? '', d: e?.d ?? '', at: list.findIndex((t) => t.lines.some((l) => l.zh.includes(w))) });
-    } else if (isCharId(id)) {
-      const e = lib.byChar.get(w);
-      out.set(w, { w, py: e?.py[0] ?? '', d: e ? firstSense(e.def) : '', at: list.findIndex((t) => t.lines.some((l) => l.zh.includes(w))) });
-    }
-  }
-  return [...out.values()];
-}
 
 
 /**

@@ -18,7 +18,7 @@ import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
 import { useStartSession } from './startSession';
 import { bookcase, bookOf, chapterHead, isFrontMatter, SHELF_ASIDE, SHELF_FINISHED, SHELF_READING, type Book } from '../../domain/bookshelf';
 import { partProgressKey, splitChapter } from '../../domain/chapterParts';
-import { BookCover } from './BookCover';
+import { BookCover } from '../shared/BookCover';
 import './shelves.css';
 import { FromLibrary } from './FromLibrary';
 

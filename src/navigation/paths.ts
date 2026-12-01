@@ -44,6 +44,12 @@ export const paths = {
   librarySearch: (q: string) => withQuery('/library', { q }),
   /** one set in the library: a band (`hsk-1`), a topic, or a list of yours (`list-<id>`) */
   librarySet: (id: string) => `/library/${encodeURIComponent(id)}`,
+  /** the 1000 commonest words, at one hundred of them (0 for 1–100) */
+  commonWords: (hundred = 0) => withQuery('/library/common', { h: hundred ? String(hundred + 1) : undefined }),
+  /** the words of every book on the shelves */
+  bookWords: () => '/library/books',
+  /** one book's words, chapter by chapter */
+  bookWordsOf: (setId: string) => `/library/books/${encodeURIComponent(setId)}`,
   /** the 214 radicals, with what was typed in the library's search */
   radicals: (q?: string) => withQuery('/library/radicals', { q }),
   /** the same, with one radical's drawer open over it */

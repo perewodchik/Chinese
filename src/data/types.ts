@@ -86,8 +86,10 @@ export interface SyllabusWord {
   cl?: string[];
   /** its other readings, and what the word means read that way */
   alt?: Array<{ py: string; d: string }>;
-  /** a couple of short sentences using it, for bands 1–4 */
+  /** a couple of short sentences using it, for bands 1–4; up to three for the 1000 commonest */
   ex?: Array<{ zh: string; py: string; en: string }>;
+  /** its place among the 1000 commonest words, 1 for 的; absent past them (scripts/common_words.py) */
+  top?: number;
 }
 
 export interface Library {
