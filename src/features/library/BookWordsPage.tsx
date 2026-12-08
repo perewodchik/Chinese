@@ -49,7 +49,8 @@ export function useBookWords(): BookWithWords[] {
       const numbers: number[] = [];
       let n = 0;
       for (const t of taught) numbers.push(isFrontMatter(t) ? 0 : ++n);
-      const words = shelfWords(taught, set.study ?? [], lib).map((w) => {
+      const skip = new Set(set.skip ?? []);
+      const words = shelfWords(taught, set.study ?? [], lib).filter((w) => !skip.has(w.w)).map((w) => {
         const e = lib.byWord.get(w.w);
         return { w: w.w, py: w.py || e?.py || '', d: w.d || e?.d || '', ex: e?.ex, chapter: w.at >= 0 ? numbers[w.at]! : -1 };
       });

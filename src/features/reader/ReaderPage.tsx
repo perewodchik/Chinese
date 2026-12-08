@@ -194,6 +194,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   const navigate = useNavigate();
   const settings = useStore((s) => s.settings);
   const study = useMemo(() => new Set<ItemId>(set?.study ?? []), [set?.study]);
+  const skip = useMemo(() => new Set(set?.skip ?? []), [set?.skip]);
   const [pinyin, setPinyin] = usePinyinMode();
   const [translation, setTranslation] = useTranslationMode();
   const [pictures, setPictures] = usePictureMode();
@@ -791,6 +792,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
               text={text}
               setId={set?.id ?? null}
               study={study}
+              skip={skip}
               show={sheet}
               onShowLine={(i) => (openSheet(null), window.setTimeout(() => showLine(i), 60))}
               partId={`part-${sheet}`}

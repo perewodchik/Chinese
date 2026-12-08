@@ -61,6 +61,7 @@ export function ShelfPage() {
   // What the shelf teaches: a retelling stands for the book's passage it retells.
   const taught = useMemo(() => taughtTexts(list), [list]);
   const words = useMemo(() => shelfWords(taught, set?.study ?? [], lib), [taught, set?.study, lib]);
+  const skip = useMemo(() => new Set(set?.skip ?? []), [set?.skip]);
   // Each character once, with the chapter it first comes in: a character only
   // added by hand goes with the first text that has it, or with none.
   const chars = useMemo(() => {
@@ -307,7 +308,7 @@ export function ShelfPage() {
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setQuery('tab', t, 'texts')}>
             {t === 'texts' ? (story ? 'Chapters' : 'Texts') : t === 'words' ? 'Words' : t === 'grammar' ? 'Grammar' : 'Notes'}
-            <span className="count">{t === 'texts' ? entries.length : t === 'words' ? words.length : t === 'grammar' ? grammarCount : notesCount}</span>
+            <span className="count">{t === 'texts' ? entries.length : t === 'words' ? words.filter((w) => !skip.has(w.w)).length : t === 'grammar' ? grammarCount : notesCount}</span>
           </button>
         ))}
       </div>
@@ -440,7 +441,7 @@ export function ShelfPage() {
         </>
       )}
 
-      {tab === 'words' && <BookWords setId={set.id} words={words} chapters={chapters} study={study} />}
+      {tab === 'words' && <BookWords setId={set.id} words={words} chapters={chapters} study={study} skip={skip} />}
 
       {tab === 'notes' && <BookNotes setId={set.id} entries={entries} numbers={numbers} story={story} />}
       {tab === 'grammar' && <BookGrammar setId={set.id} entries={entries} numbers={numbers} story={story} />}

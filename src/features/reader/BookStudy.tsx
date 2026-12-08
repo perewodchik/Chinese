@@ -6,7 +6,8 @@ import type { Level } from '../../domain/memory';
 import { paths } from '../../navigation/paths';
 import { oneOf, useQuery } from '../../navigation/query';
 import { useOpenItem } from '../../navigation/itemDrawer';
-import { setShelfStudy } from '../../store/commands';
+import { setShelfSkip, setShelfStudy } from '../../store/commands';
+import { Menu } from '../../ui/Menu';
 import { Icon } from '../../ui/Icon';
 import { LevelBar } from '../../ui/LevelMark';
 import { LevelQuick } from '../../ui/LevelPicker';
@@ -37,7 +38,7 @@ const counts4 = (levels: Level[]) => {
  * not known, a short bar of their levels, and, open, what is in it. Closed it
  * is a line, so a book of a hundred words reads as seven lines.
  */
-function Group({ chapter, open, onToggle, summary, levels, children }: { chapter: Chapter; open: boolean; onToggle: () => void; summary: string; levels: number[]; children: ReactNode }) {
+function Group({ chapter, open, onToggle, summary, levels, children }: { chapter: Chapter; open: boolean; onToggle: () => void; summary: string; levels?: number[]; children: ReactNode }) {
   return (
     <section className="bk-group" data-open={open || undefined}>
       <button className="bk-group-head" aria-expanded={open} onClick={onToggle}>
@@ -49,7 +50,7 @@ function Group({ chapter, open, onToggle, summary, levels, children }: { chapter
           <small>{chapter.state === 'now' ? `Reading now, ${summary}` : summary}</small>
         </span>
         <span className="bk-group-bar" aria-hidden>
-          <LevelBar levels={levels} />
+          {levels && <LevelBar levels={levels} />}
         </span>
         <Icon name="chevron" size={18} className="bk-group-chev" />
       </button>
@@ -91,12 +92,30 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 type WordFilter = 'all' | 'none' | 'list';
 
+/** Where the words put aside stand: a group of their own after the chapters, closed at first. */
+const ASIDE: Chapter = { at: -2, badge: <Icon name="minus" size={16} />, title: 'Put aside', state: 'open' };
+
 /**
  * A book's words, by the chapter each first comes in: the chapter being read
  * open, the rest a line each. A filter for the ones not known or on the list,
  * a search, and in each chapter one tap to put its unknown words on the list.
+ * A word that is nothing to learn (a name, a place) is put aside from its ⋯:
+ * then it counts nowhere and waits in a group of its own after the chapters.
  */
-export function BookWords({ setId, words, chapters, study }: { setId: string; words: BookWord[]; chapters: Chapter[]; study: ReadonlySet<ItemId> }) {
+export function BookWords({
+  setId,
+  words: everyWord,
+  chapters,
+  study,
+  skip,
+}: {
+  setId: string;
+  words: BookWord[];
+  chapters: Chapter[];
+  study: ReadonlySet<ItemId>;
+  /** the words put aside in this book */
+  skip: ReadonlySet<string>;
+}) {
   const lib = useLibrary();
   const openItem = useOpenItem();
   const levelOfWord = useWordLevel();
@@ -105,6 +124,8 @@ export function BookWords({ setId, words, chapters, study }: { setId: string; wo
   const [search, setSearch] = useState<string | null>(null);
   const [open, toggle] = useOpenGroups(chapters);
   const itemOf = (w: string): ItemId => ([...w].length > 1 || lib.byWord.has(w) ? (`w${w}` as ItemId) : charId(w));
+  const words = everyWord.filter((w) => !skip.has(w.w));
+  const aside = everyWord.filter((w) => skip.has(w.w));
 
   const levels = counts4(words.map((w) => levelOfWord(w.w)));
   const notKnown = levels[0]!;
@@ -121,7 +142,7 @@ export function BookWords({ setId, words, chapters, study }: { setId: string; wo
   const shown = words.filter(passes);
   for (const w of shown) kept.current.words.add(w.w);
 
-  if (!words.length) {
+  if (!everyWord.length) {
     return (
       <div className="empty compact">
         <span className="big">词</span>
@@ -131,6 +152,7 @@ export function BookWords({ setId, words, chapters, study }: { setId: string; wo
   }
 
   const groups = chapters.map((c) => ({ c, all: words.filter((w) => w.at === c.at), list: shown.filter((w) => w.at === c.at) })).filter((g) => g.all.length);
+  const asideShown = aside.filter((w) => !q || w.w.includes(q) || w.py.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, '')) || w.d.toLowerCase().includes(q));
 
   return (
     <>
@@ -209,6 +231,13 @@ export function BookWords({ setId, words, chapters, study }: { setId: string; wo
                         >
                           <Icon name={study.has(id) ? 'check' : 'plus'} />
                         </button>
+                        <Menu label={<Icon name="more" size={20} />} title={`More for ${w.w}`} className="book-row-more shelf-word-more" floating>
+                          {(close) => (
+                            <button role="menuitem" className="btn ghost sm" onClick={() => (close(), setShelfSkip(setId, [w.w], true))}>
+                              Put aside: a name, nothing to learn
+                            </button>
+                          )}
+                        </Menu>
                       </li>
                     );
                   })}
@@ -219,6 +248,35 @@ export function BookWords({ setId, words, chapters, study }: { setId: string; wo
             </Group>
           );
         })}
+        {aside.length > 0 && filter === 'all' && (
+          <Group
+            chapter={ASIDE}
+            open={(q ? asideShown.length > 0 : false) || open.has(ASIDE.at)}
+            onToggle={() => toggle(ASIDE.at)}
+            summary={`${plural(aside.length, 'word')}, not counted`}
+          >
+            {asideShown.length ? (
+              <ul className="list shelf-words">
+                {asideShown.map((w) => (
+                  <li key={w.w} className="shelf-word">
+                    <button className="shelf-word-main" onClick={() => openItem(itemOf(w.w))}>
+                      <span className="hanzi shelf-word-zh">{w.w}</span>
+                      <span className="shelf-word-text">
+                        <span className="shelf-word-py">{w.py}</span>
+                        <span className="shelf-word-d">{w.d}</span>
+                      </span>
+                    </button>
+                    <button className="btn ghost sm" onClick={() => setShelfSkip(setId, [w.w], false)}>
+                      Take back
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="small muted bk-none">None here under this search.</p>
+            )}
+          </Group>
+        )}
       </div>
       {onList > 0 && (
         <div className="page-foot bk-foot">

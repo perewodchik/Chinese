@@ -321,6 +321,19 @@ describe('text collections', () => {
     assert.equal(run(state, { type: 'set/study', id: 'gone', items: ['c你'], add: true }), state);
   });
 
+  it('puts a book’s words aside, off its list, and takes them back', () => {
+    let state = run(start(), { type: 'set/study', id: 'a', items: ['w孙悟空', 'c好'], add: true });
+    state = run(state, { type: 'set/skip', id: 'a', words: ['孙悟空', '唐僧'], skip: true });
+    state = run(state, { type: 'set/skip', id: 'a', words: ['唐僧'], skip: true });
+    let set = state.sets.find((s) => s.id === 'a');
+    assert.deepEqual(set?.skip, ['孙悟空', '唐僧']);
+    assert.deepEqual(set?.study, ['c好']);
+    state = run(state, { type: 'set/skip', id: 'a', words: ['孙悟空'], skip: false });
+    set = state.sets.find((s) => s.id === 'a');
+    assert.deepEqual(set?.skip, ['唐僧']);
+    assert.equal(run(state, { type: 'set/skip', id: 'gone', words: ['你'], skip: true }), state);
+  });
+
   it('reads a retelling and the book’s passage with the same title as one text with two versions', () => {
     const easy = { ...text('e', 'a', 1), titleZh: '为什么？', title: 'Why? (easier)', model: 'Claude · adapted from 十万个为什么' };
     const book = { ...text('o', 'a', 2), titleZh: '为什么？', title: 'Why?', model: 'Book · 十万个为什么' };

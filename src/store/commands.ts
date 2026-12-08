@@ -212,6 +212,9 @@ export const editText = (id: string, patch: Pick<GeneratedText, 'lines' | 'title
 export const setShelfStudy = (setId: string, items: ItemId[], add: boolean) =>
   dispatch({ type: 'set/study', id: setId, items, add });
 
+/** Words put aside in a book (names and the like, nothing to learn), or taken back. */
+export const setShelfSkip = (setId: string, words: string[], skip: boolean) => dispatch({ type: 'set/skip', id: setId, words, skip });
+
 /**
  * A story with choices read through to one of its endings: the ending is
  * kept, and the passage counts as read once more — every way through is a

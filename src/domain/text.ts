@@ -312,6 +312,12 @@ export interface TextSet {
    */
   study?: ItemId[];
   /**
+   * Words put aside in this book — a name, a place, a word only the story
+   * needs — as written: not counted among its words to learn, not offered for
+   * the list, shown apart under the chapters where they can be taken back.
+   */
+  skip?: string[];
+  /**
    * The reading order, by text id, once somebody has rearranged it. Texts not
    * listed (added since) follow in the order they were written.
    */

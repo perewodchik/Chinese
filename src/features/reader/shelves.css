@@ -1600,3 +1600,25 @@
   font: 400 15px/1.5 var(--read);
   color: var(--ink-2);
 }
+
+/* A word's ⋯ on the book's list: narrower than a chapter's, beside the level and the list button. */
+.shelf-word-more {
+  width: 32px;
+  height: 40px;
+}
+
+/* Three controls on a phone's row: the word's column and the gaps give way to its meaning. */
+@media (max-width: 480px) {
+  .bk-group .shelf-word {
+    gap: 8px;
+  }
+
+  .bk-group .shelf-word-main {
+    gap: 10px;
+  }
+
+  .bk-group .shelf-word-zh {
+    width: 72px;
+    font-size: 20px;
+  }
+}

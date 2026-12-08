@@ -49,9 +49,10 @@ export function mergeStates(account: AppState, incoming: AppState): AppState {
     }).sort((a, b) => b.createdAt - a.createdAt),
     sets: union(account.sets, incoming.sets, (ours, theirs) => {
       const study = theirs.study?.length ? { study: [...new Set([...(ours.study ?? []), ...theirs.study])] } : {};
+      const skip = theirs.skip?.length ? { skip: [...new Set([...(ours.skip ?? []), ...theirs.skip])] } : {};
       // The catalogue book it is, at the newer version of the two.
       const catalog = !ours.catalog || (theirs.catalog && theirs.catalog.version > ours.catalog.version) ? theirs.catalog : ours.catalog;
-      return { ...ours, ...study, ...(catalog ? { catalog } : {}) };
+      return { ...ours, ...study, ...skip, ...(catalog ? { catalog } : {}) };
     }).sort((a, b) => b.createdAt - a.createdAt),
     plan: account.plan ?? incoming.plan,
     listPlan: account.listPlan ?? incoming.listPlan,

@@ -14,10 +14,13 @@ export function WordsPart({
   text,
   setId,
   study,
+  skip,
   onShowLine,
   partId,
   show = 'all',
 }: {
+  /** words put aside in the book (names and the like): not in the list, named under it */
+  skip?: ReadonlySet<string>;
   /** the words, the grammar, or both (the chapter's end opens each in a sheet of its own) */
   show?: 'all' | 'words' | 'grammar';
   text: GeneratedText;
@@ -29,7 +32,8 @@ export function WordsPart({
   const lib = useLibrary();
   const openItem = useOpenItem();
   const [all, setAll] = useState(false);
-  const words = text.vocab;
+  const words = useMemo(() => (skip?.size ? text.vocab.filter((w) => !skip.has(w.w)) : text.vocab), [text.vocab, skip]);
+  const aside = skip?.size ? text.vocab.filter((w) => skip.has(w.w)) : [];
   const levelOfWord = useWordLevel();
   const done = useWordDone(study);
   const doneN = words.filter((w) => done(w.w)).length;
@@ -52,7 +56,7 @@ export function WordsPart({
   };
 
   const wordList =
-      words.length > 0 ? (
+      text.vocab.length > 0 ? (
         <>
           <p className="rd-part-lede">A word counts as done once it is Known or Solid, or once you add it to your list.</p>
           <ul className="rd-words">
@@ -90,6 +94,11 @@ export function WordsPart({
             <button className="btn quiet sm rd-more" onClick={() => setAll(true)}>
               Show all {ordered.length}
             </button>
+          )}
+          {aside.length > 0 && (
+            <p className="small muted rd-aside">
+              Put aside in this book: <span className="hanzi">{aside.map((w) => w.w).join('、')}</span>
+            </p>
           )}
         </>
       ) : (

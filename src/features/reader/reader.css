@@ -3890,3 +3890,7 @@ a.rd-more-row {
 .rd-peek-note textarea {
   box-sizing: border-box;
 }
+
+.rd-aside {
+  margin: 10px 0 0;
+}

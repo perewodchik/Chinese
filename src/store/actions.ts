@@ -2,7 +2,7 @@ import type { Explanation } from '../domain/explainText';
 import { recordGame, type FinishedGame } from '../domain/play';
 import { dayKey, logDay, type DayLog } from '../domain/activity';
 import type { Collection, CollectionWord, PrintScope } from '../domain/collection';
-import type { ItemId } from '../domain/ids';
+import { idValue, type ItemId } from '../domain/ids';
 import { snapshotOf } from '../domain/stats';
 import {
   grade,
@@ -130,6 +130,7 @@ export type Action =
   | { type: 'text/edit'; id: string; patch: Pick<GeneratedText, 'lines' | 'title' | 'titleZh'>; at: number }
   /** items chosen to learn from a shelf, or taken off its list */
   | { type: 'set/study'; id: string; items: ItemId[]; add: boolean }
+  | { type: 'set/skip'; id: string; words: string[]; skip: boolean }
   /** a video onto the shelf; one already there takes whatever the new copy has more of */
   | { type: 'video/add'; video: Video }
   | { type: 'video/patch'; id: string; patch: VideoPatch; at: number }
@@ -396,6 +397,21 @@ export function reduce(state: AppState, action: Action): AppState {
             ? [...had, ...action.items.filter((id) => !had.includes(id))]
             : had.filter((id) => !action.items.includes(id));
           return { ...s, study };
+        }),
+      };
+    }
+
+    case 'set/skip': {
+      if (!state.sets.some((s) => s.id === action.id)) return state;
+      return {
+        ...state,
+        sets: state.sets.map((s) => {
+          if (s.id !== action.id) return s;
+          const had = s.skip ?? [];
+          if (!action.skip) return { ...s, skip: had.filter((w) => !action.words.includes(w)) };
+          // Put aside, it is no word to learn here: it comes off the book's list too.
+          const skip = [...had, ...action.words.filter((w) => !had.includes(w))];
+          return { ...s, skip, ...(s.study ? { study: s.study.filter((id) => !action.words.includes(idValue(id))) } : {}) };
         }),
       };
     }
