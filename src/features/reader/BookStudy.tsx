@@ -5,7 +5,7 @@ import { charId, type ItemId } from '../../domain/ids';
 import type { Level } from '../../domain/memory';
 import { paths } from '../../navigation/paths';
 import { oneOf, useQuery } from '../../navigation/query';
-import { useOpenItem } from '../../navigation/itemDrawer';
+import { useItemDrawer, useOpenItem } from '../../navigation/itemDrawer';
 import { setShelfSkip, setShelfStudy } from '../../store/commands';
 import { Menu } from '../../ui/Menu';
 import { Icon } from '../../ui/Icon';
@@ -118,6 +118,7 @@ export function BookWords({
 }) {
   const lib = useLibrary();
   const openItem = useOpenItem();
+  const { item: openNow } = useItemDrawer();
   const levelOfWord = useWordLevel();
   const [query, setQuery] = useQuery();
   const filter = oneOf(query.get('words'), ['all', 'none', 'list'] as const, 'all') as WordFilter;
@@ -213,7 +214,7 @@ export function BookWords({
                   {list.map((w) => {
                     const id = itemOf(w.w);
                     return (
-                      <li key={w.w} className="shelf-word">
+                      <li key={w.w} className="shelf-word" data-open={openNow === id || undefined}>
                         <button className="shelf-word-main" onClick={() => openItem(id)}>
                           <span className="hanzi shelf-word-zh">{w.w}</span>
                           <span className="shelf-word-text">

@@ -1,4 +1,5 @@
 import { useFocusTrap } from '../../ui/useFocusTrap';
+import { DockPin } from '../shared/DockPin';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useMatch } from 'react-router';
 import { useReadingShelf } from '../shared/readingShelf';
@@ -28,6 +29,8 @@ import './words.css';
 interface Props {
   id: ItemId;
   onClose: () => void;
+  /** in the panel pinned beside the page rather than over it (navigation/wordDock) */
+  docked?: boolean;
 }
 
 /**
@@ -39,7 +42,7 @@ interface Props {
  * with, and where you have met it. Its characters are one tap away, for when
  * the question is the other one.
  */
-export function WordDrawer({ id, onClose }: Props) {
+export function WordDrawer({ id, onClose, docked = false }: Props) {
   const lib = useLibrary();
   const collect = useCollect();
   const openItem = useOpenItem();
@@ -53,12 +56,14 @@ export function WordDrawer({ id, onClose }: Props) {
   const { close } = sheet;
 
   useEffect(() => {
+    // Beside the page it is part of the page: Escape is for what floats.
+    if (docked) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [close, docked]);
 
   const w = idValue(id);
   const shelfForGloss = useReadingShelf();
@@ -118,16 +123,17 @@ export function WordDrawer({ id, onClose }: Props) {
 
   // R18: Tab goes round the drawer, not off into the page under it.
   const trapped = useRef<HTMLDivElement>(null);
-  useFocusTrap(trapped);
+  const loose = useRef<HTMLDivElement>(null);
+  useFocusTrap(docked ? loose : trapped);
 
   return (
-    <div className="drawer" data-leaving={sheet.leaving || undefined} onClick={close}>
+    <div className={docked ? 'drawer docked' : 'drawer'} data-leaving={sheet.leaving || undefined} onClick={docked ? undefined : close}>
       <div />
       <div
         ref={trapped}
         className="sheet"
-        role="dialog"
-        aria-modal="true"
+        role={docked ? 'region' : 'dialog'}
+        aria-modal={docked ? undefined : true}
         aria-label={w}
         onClick={(e) => e.stopPropagation()}
         {...sheet.sheetProps}
@@ -137,13 +143,16 @@ export function WordDrawer({ id, onClose }: Props) {
             <span />
           </div>
           <div className="row sheet-top" style={{ justifyContent: 'space-between' }}>
-            <button className="btn ghost sm close" onClick={close} aria-label="Close">
-              <Icon name="close" />
-            </button>
+            <span className="row sheet-top-start">
+              <button className="btn ghost sm close" onClick={close} aria-label={docked ? 'Clear the word' : 'Close'}>
+                <Icon name="close" />
+              </button>
+              {!docked && <DockPin />}
+            </span>
             <div className="row">
               {shelf ? (
                 <button
-                  className={`btn sm ${onShelf ? 'tonal' : 'primary'}`}
+                  className={`btn sm ${onShelf || docked ? 'tonal' : 'primary'}`}
                   onClick={() => setShelfStudy(shelf.set.id, [id], !onShelf)}
                   title={onShelf ? `On the ${shelf.set.name} list: tap to take it off` : `Add it to the ${shelf.set.name} list and to your cards`}
                 >
@@ -159,7 +168,7 @@ export function WordDrawer({ id, onClose }: Props) {
                 </button>
               ) : current ? (
                 <button
-                  className="btn sm primary"
+                  className={docked ? 'btn sm tonal' : 'btn sm primary'}
                   disabled={current.items.includes(id)}
                   onClick={() => addTo(current.id)}
                 >

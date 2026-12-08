@@ -26,7 +26,8 @@ import { ListenControl, useListenVoice } from './ListenBar';
 import { SentencePeek, type HeldSentence } from './SentencePeek';
 import { pinnedBottom, WordPeek, type Peeked } from './WordPeek';
 import { SpeakPart, useLineBests } from './ChapterTabs';
-import { useOpenItem } from '../../navigation/itemDrawer';
+import { useItemDrawer, useOpenItem } from '../../navigation/itemDrawer';
+import { useWordDock } from '../../navigation/wordDock';
 import { Passage, type ReaderView } from './Passage';
 import { onReadThrough, prefetchPassage, useReading } from './readAloud';
 import {
@@ -214,6 +215,14 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   const [peek, setPeek] = useState<(Peeked & { key: string }) | null>(null);
   const closePeek = useCallback(() => setPeek(null), []);
   const openItem = useOpenItem();
+  const docked = useWordDock();
+  const { item } = useItemDrawer();
+  // Beside the page, the word marked in the text is the one in the panel: cleared there, it is unmarked here.
+  const hadItem = useRef(item);
+  useEffect(() => {
+    if (docked && hadItem.current && !item) setPeek(null);
+    hadItem.current = item;
+  }, [docked, item]);
   // A held sentence's card: its English and Copy.
   const [held, setHeld] = useState<HeldSentence | null>(null);
   const closeHeld = useCallback(() => setHeld(null), []);
@@ -697,6 +706,12 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
               held={t.id === text.id ? (held?.i ?? null) : null}
               onWord={(p) => {
                 setHeld(null);
+                // With the word panel pinned beside the page, the word goes straight there: no card over the text.
+                if (docked) {
+                  setPeek(p);
+                  if (item !== p.id) openItem(p.id);
+                  return;
+                }
                 setPeek((was) => (was?.key === p.key && was.el === p.el ? null : p));
               }}
               peekKey={peek?.key ?? null}
@@ -722,7 +737,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
         )}
       </div>
 
-      {peek && (
+      {peek && !docked && (
         <WordPeek
           peek={peek}
           setId={set?.id ?? null}

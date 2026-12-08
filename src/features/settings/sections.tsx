@@ -11,6 +11,7 @@ import { KeyUsage } from './KeyUsage';
 import { NarrationKey } from './NarrationKey';
 import { PronunciationKey } from './PronunciationKey';
 import { isSpeakSectionEnabled } from '../../navigation/features';
+import { setWordDockPinned, useWordDockPinned } from '../../navigation/wordDock';
 
 /** Slow enough to follow, and not so slow that it stops being speech. */
 const GUIDED_PACES: ReadonlyArray<{ value: number; label: string }> = [
@@ -195,6 +196,7 @@ function Printing() {
 
 function Appearance() {
   const theme = useStore((s) => s.settings.theme);
+  const pinned = useWordDockPinned();
   return (
     <Card>
       <label className="field">
@@ -205,6 +207,16 @@ function Appearance() {
           <option value="dark">Dark</option>
         </select>
         <span className="tiny muted">This is the app on screen. Printed sheets use the colour under Printing.</span>
+      </label>
+      <label className="toggle">
+        <input type="checkbox" checked={pinned} onChange={(e) => setWordDockPinned(e.target.checked)} />
+        <span>
+          Words beside the page
+          <span className="d">
+            On an iPad on its side or a computer, a word you tap in Read or the Library opens in a column on the right, with search at its top,
+            instead of over the page. On this device; the pin in that column switches it too.
+          </span>
+        </span>
       </label>
     </Card>
   );
@@ -275,6 +287,6 @@ export const SECTIONS: Section[] = [
   ...(isSpeakSectionEnabled ? [{ id: 'speaking', han: '说', label: 'Speaking', blurb: 'Guided speed, when recording stops', body: Speaking }] : []),
   { id: 'keys', han: '钥', label: 'Keys & services', blurb: 'Your own keys, and what they have cost', body: Keys },
   { id: 'printing', han: '印', label: 'Printing', blurb: 'The colour, the footer, practice pages', body: Printing },
-  { id: 'appearance', han: '色', label: 'Appearance', blurb: 'Light, dark or as the system is', body: Appearance },
+  { id: 'appearance', han: '色', label: 'Appearance', blurb: 'Light or dark, words beside the page', body: Appearance },
   { id: 'app', han: '机', label: 'This app', blurb: 'On the Home Screen, like an app', body: ThisApp },
 ];
