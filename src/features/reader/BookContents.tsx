@@ -1,11 +1,11 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { chapterHead, chineseNumber, isFrontMatter, type Book } from '../../domain/bookshelf';
-import { chapterRollup, isPartRead, partProgressKey, splitChapter } from '../../domain/chapterParts';
+import { chapterRollup, isPartRead, splitChapter } from '../../domain/chapterParts';
 import type { ShelfEntry, TextSet } from '../../domain/text';
 import { paths } from '../../navigation/paths';
 import { Icon } from '../../ui/Icon';
-import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
+import { minutesForHanzi, minutesToRead } from './readerProgress';
 import './shelves.css';
 
 /**
@@ -69,7 +69,7 @@ export function BookContents({
               const head = chapterHead(e.main, story && !front ? num : null);
               const primary = e.easier ?? e.main;
               const parts = front ? [] : splitChapter(primary);
-              const rollup = parts.length ? chapterRollup(primary, parts, shareOf) : null;
+              const rollup = parts.length ? chapterRollup(primary, parts, () => null) : null;
               const read = Boolean(e.main.read || e.easier?.read || (rollup && rollup.partsRead === rollup.partsTotal));
               const nowFull = i + 1 === page && part === null;
               const nowAny = i + 1 === page;
@@ -97,17 +97,7 @@ export function BookContents({
                       </small>
                     </span>
                     <span className="rd-toc-state">
-                      {rollup
-                        ? read
-                          ? ''
-                          : rollup.pct > 0 || nowAny
-                            ? `${rollup.pct}%`
-                            : `${minutesForHanzi(rollup.totalHanzi)} min`
-                        : nowFull
-                          ? `${shareOf(e.easier?.id ?? e.main.id) ?? shareOf(e.main.id) ?? 0}%`
-                          : read
-                            ? ''
-                            : `${minutesToRead(e.main)} min`}
+                      {read ? '' : rollup ? `${minutesForHanzi(rollup.totalHanzi)} min` : `${minutesToRead(e.main)} min`}
                     </span>
                   </Link>
                   {parts.length > 0 && (
@@ -115,7 +105,6 @@ export function BookContents({
                       {parts.map((p) => {
                         const pDone = isPartRead(primary, p);
                         const pNow = i + 1 === page && part === p.index;
-                        const pShare = shareOf(partProgressKey(primary.id, p.index));
                         return (
                           <li key={p.index}>
                             <Link
@@ -133,7 +122,7 @@ export function BookContents({
                                 <small>{p.hanzi.toLocaleString('en')} chars</small>
                               </span>
                               <span className="rd-toc-state">
-                                {pNow ? `${pShare ?? (pDone ? 100 : 0)}%` : pDone ? '' : pShare && pShare > 0 ? `${pShare}%` : `${minutesForHanzi(p.hanzi)} min`}
+                                {pDone ? '' : `${minutesForHanzi(p.hanzi)} min`}
                               </span>
                             </Link>
                           </li>

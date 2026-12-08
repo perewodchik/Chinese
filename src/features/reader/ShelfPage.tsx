@@ -20,10 +20,13 @@ import { useLibrary } from '../shared/library';
 import { usePdfExport } from '../shared/usePdfExport';
 import { lastReading } from '../shared/lastRead';
 import { readerSheet } from './readerSheet';
-import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
+import { minutesForHanzi, minutesToRead } from './readerProgress';
 import { useStartSession } from './startSession';
 import { bookcase, bookOf, chapterHead, chineseNumber, isFrontMatter } from '../../domain/bookshelf';
-import { chapterRollup, isPartRead, partParas, partProgressKey, splitChapter } from '../../domain/chapterParts';
+import { chapterRollup, isPartRead, partParas, splitChapter } from '../../domain/chapterParts';
+
+/** How far down a chapter was scrolled is not kept any more: read is what the learner marks. */
+const noShare = () => null;
 import { BookWords, type Chapter } from './BookStudy';
 import { shelfWords } from '../shared/bookWords';
 import { shelveBook } from '../../store/commands';
@@ -101,7 +104,7 @@ export function ShelfPage() {
   });
   const rollups = entries.map((e, i) => {
     const parts = partsByEntry[i]!;
-    return parts.length ? chapterRollup(e.easier ?? e.main, parts, shareOf) : null;
+    return parts.length ? chapterRollup(e.easier ?? e.main, parts, noShare) : null;
   });
   const opened = (t: GeneratedText | null) => Boolean(t && (t.read || t.lastReadAt));
   const stateAt = (i: number): Chapter['state'] => {
@@ -323,7 +326,6 @@ export function ShelfPage() {
                 const primary = e.easier ?? e.main;
                 const parts = partsByEntry[i]!;
                 const rollup = rollups[i];
-                const pct = shareOf(e.easier?.id ?? e.main.id) ?? shareOf(e.main.id);
                 const subtitle = e.main.title.replace(/\s*\(easier\)\s*$/, '').replace(/^Chapter \d+:\s*/, '');
                 const num = numbers[i]!;
                 return (
@@ -351,13 +353,7 @@ export function ShelfPage() {
                         {state === 'done' ? (
                           <Icon name="check" size={18} />
                         ) : rollup ? (
-                          rollup.started && rollup.pct > 0 ? (
-                            <span className="now">{rollup.pct}%</span>
-                          ) : (
-                            `${minutesForHanzi(rollup.totalHanzi)} min`
-                          )
-                        ) : state === 'now' && pct !== null ? (
-                          <span className="now">{pct}%</span>
+                          `${minutesForHanzi(rollup.totalHanzi)} min`
                         ) : (
                           `${minutesToRead(e.main)} min`
                         )}
@@ -381,9 +377,8 @@ export function ShelfPage() {
                       <ol className="book-subrows" aria-label={`Parts of chapter ${num}`}>
                         {parts.map((p) => {
                           const pDone = isPartRead(primary, p);
-                          const pShare = shareOf(partProgressKey(primary.id, p.index));
                           const pNow = reading && i === nowAt && last?.part === p.index;
-                          const pState = pDone ? 'done' : pNow ? 'now' : pShare && pShare > 0 ? 'open' : 'new';
+                          const pState = pDone ? 'done' : pNow ? 'now' : 'new';
                           const partNum = `${num}.${p.index}`;
                           return (
                             <li key={p.index} className="book-subrow" data-state={pState}>
@@ -396,8 +391,6 @@ export function ShelfPage() {
                                 <span className="book-row-state">
                                   {pDone ? (
                                     <Icon name="check" size={16} />
-                                  ) : pNow || (pShare !== null && pShare > 0) ? (
-                                    <span className="now">{pShare ?? 0}%</span>
                                   ) : (
                                     `${minutesForHanzi(p.hanzi)} min`
                                   )}

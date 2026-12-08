@@ -3691,6 +3691,19 @@ a.rd-more-row {
   gap: 8px;
 }
 
+/* Read, said by the learner: blue ink to mark it, jade once it is. Full width, so the label can change without anything moving. */
+.btn.rd-mark {
+  width: 100%;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.btn.rd-mark[aria-pressed='true'],
+.btn.rd-mark[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
 .rd-finish-btn {
   display: grid;
   justify-items: center;

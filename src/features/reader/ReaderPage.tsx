@@ -5,7 +5,7 @@ import { shelfEntries, shelve, type GeneratedText, type ShelfEntry, type TextSet
 import { isSpeakSectionEnabled } from '../../navigation/features';
 import { paths, type ReadMode, type TextVersion } from '../../navigation/paths';
 import { readHash, writeHash } from '../../navigation/hash';
-import { markRead, studyText } from '../../store/commands';
+import { markRead, setTextRead, studyText } from '../../store/commands';
 import { useStore } from '../../store/store';
 import { Icon } from '../../ui/Icon';
 import { useTitle } from '../../ui/useTitle';
@@ -13,14 +13,13 @@ import { setPageColour } from '../../ui/colorScheme';
 import { bookOf, bookTitle, chapterHead, chineseNumber, isFrontMatter, kindOf } from '../../domain/bookshelf';
 import {
   allPartsRead,
+  isPartRead,
   lineHanziCount,
   partParas,
-  partProgressKey,
   sliceChapterPart,
   splitChapter,
 } from '../../domain/chapterParts';
 import { ChapterFinish, ChapterSheetView, sheetOfHash, type ChapterSheet, type FinishNext, type PartFinishInfo } from './ChapterFinish';
-import { useChapterProgress } from './chapterProgress';
 import { BookContents } from './BookContents';
 import { ListenControl, useListenVoice } from './ListenBar';
 import { SentencePeek, type HeldSentence } from './SentencePeek';
@@ -155,7 +154,6 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
     () => (activePart ? fullText.lines.slice(0, activePart.lineFrom).reduce((n, l) => n + lineHanziCount(l), 0) : 0),
     [fullText.lines, activePart],
   );
-  const progressKey = activePart ? partProgressKey(fullText.id, activePart.index) : fullText.id;
   const viewKey = activePart ? `${fullText.id}#p${activePart.index}` : fullText.id;
   const both = Boolean(entry.easier && entry.original);
   // A story read as a book counts its chapters, the page of who is who before them not one of them.
@@ -367,22 +365,29 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   })();
   const goTo = (target: { page: number; part?: number }) => navigate(address({ ...target, version: activeVersion }));
 
-  // How far down, kept for the contents and the shelf; the end reached once is the chapter read.
-  useChapterProgress({
-    on: mode === 'single',
-    textId: progressKey,
-    pages: paged,
-    onEnd: () => {
-      if (activePart) {
-        const doneParas = partParas(activePart);
-        studyText(fullText.id, { parasRead: doneParas });
-        if (!fullText.read && allPartsRead(fullText, parts, doneParas)) markRead(fullText.id);
-      } else {
-        // Scrolled to the end is read: counted once a day, as the old tick did.
-        if (!fullText.read) markRead(fullText.id);
+  // Read is said by the learner, with the button at the chapter's end: getting
+  // to the bottom of the page is not reading it. Marking it is a reading of it
+  // (counted on the day); marking it not read takes only this part, or the
+  // whole chapter, back.
+  const viewRead = activePart ? isPartRead(fullText, activePart) : fullText.read;
+  const setViewRead = (read: boolean) => {
+    if (activePart) {
+      const paras = partParas(activePart);
+      if (read) {
+        studyText(fullText.id, { parasRead: paras });
+        if (!fullText.read && allPartsRead(fullText, parts, paras)) markRead(fullText.id);
+        return;
       }
-    },
-  });
+      if (!fullText.read) return setTextRead(fullText.id, false, paras);
+      // The whole chapter was read: the other parts stay read.
+      setTextRead(fullText.id, false);
+      const others = parts.filter((q) => q.index !== activePart.index).flatMap(partParas);
+      if (others.length) studyText(fullText.id, { parasRead: others });
+      return;
+    }
+    if (read) markRead(fullText.id);
+    else setTextRead(fullText.id, false);
+  };
 
   // Where Read and Today offer to come back to.
   useEffect(() => {
@@ -721,6 +726,8 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
         {/* In pages the end of the chapter is its last page. */}
         {paged && (
           <ChapterFinish
+            read={viewRead}
+            onRead={setViewRead}
             text={text}
             onOpen={openSheet}
             next={finishNext}
@@ -776,6 +783,8 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
         <div className="rd-study no-print">
           {!paged && (
             <ChapterFinish
+              read={viewRead}
+              onRead={setViewRead}
               text={text}
               onOpen={openSheet}
               next={finishNext}

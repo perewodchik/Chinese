@@ -1,5 +1,5 @@
 import { ask, askText } from '../../ui/dialogs';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { bookFromFile } from '../../domain/bookFile';
 import { useToast } from '../../ui/toast';
@@ -14,10 +14,10 @@ import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { useTitle } from '../../ui/useTitle';
 import { lastReading } from '../shared/lastRead';
-import { minutesForHanzi, minutesToRead, shareOf } from './readerProgress';
+import { minutesForHanzi, minutesToRead } from './readerProgress';
 import { useStartSession } from './startSession';
 import { bookcase, bookOf, chapterHead, isFrontMatter, SHELF_ASIDE, SHELF_FINISHED, SHELF_READING, type Book } from '../../domain/bookshelf';
-import { partProgressKey, splitChapter } from '../../domain/chapterParts';
+import { splitChapter } from '../../domain/chapterParts';
 import { BookCover } from '../shared/BookCover';
 import './shelves.css';
 import { FromLibrary } from './FromLibrary';
@@ -355,9 +355,7 @@ function ContinueBook({ go }: { go: NonNullable<ReturnType<typeof useContinue>> 
   const chapterAt = at >= 0 && !front ? chapters.indexOf(entries[at]!) : -1;
   const parts = front ? [] : splitChapter(text);
   const activePart = go.part && parts.length ? (parts.find((p) => p.index === go.part) ?? null) : null;
-  const pct = activePart ? (shareOf(partProgressKey(text.id, activePart.index)) ?? 0) : (shareOf(text.id) ?? 0);
   const mins = activePart ? minutesForHanzi(activePart.hanzi) : minutesToRead(text);
-  const left = Math.max(1, Math.round(mins * (1 - pct / 100)));
   const head = chapterHead(text, null);
   const chLabel = activePart ? `${chapterAt + 1}.${activePart.index}` : `${chapterAt + 1}`;
   return (
@@ -373,13 +371,10 @@ function ContinueBook({ go }: { go: NonNullable<ReturnType<typeof useContinue>> 
               : ''}
         </span>
         <span className="hanzi continue-title">{front ? text.titleZh || text.title : head.zh}</span>
-        <span className="continue-bar" style={{ '--f': `${pct}%` } as CSSProperties}>
-          <i />
-          {pct}% · {left} min left
-        </span>
+        <span className="small muted continue-mins">{mins} min</span>
       </span>
       <Link className="btn primary continue-go" to={to}>
-        {text.read || text.lastReadAt || pct ? 'Continue' : 'Start reading'}
+        {text.read || text.lastReadAt ? 'Continue' : 'Start reading'}
       </Link>
     </section>
   );

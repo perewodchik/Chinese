@@ -44,8 +44,13 @@ export function ChapterFinish({
   onOpen,
   part,
   next,
+  read,
+  onRead,
 }: {
   text: GeneratedText;
+  /** this chapter (or this part) marked read */
+  read: boolean;
+  onRead: (read: boolean) => void;
   onOpen: (s: ChapterSheet) => void;
   part?: PartFinishInfo | null;
   next?: FinishNext | null;
@@ -63,6 +68,16 @@ export function ChapterFinish({
       <p className="hanzi rd-fin" aria-hidden>
         {midPart ? '续' : '完'}
       </p>
+      {/* Read is the learner's to say: reaching the end marks nothing. */}
+      <button
+        className="btn tonal lg rd-mark"
+        aria-pressed={read}
+        onClick={() => onRead(!read)}
+        title={read ? 'Tap to mark it as not read' : undefined}
+      >
+        <Icon name="check" size={20} />
+        {read ? (midPart || part ? 'Part read' : 'Read') : midPart || part ? 'Mark this part as read' : 'Mark as read'}
+      </button>
       {part && (
         <div className="rd-finish-part">
           <Link className="btn quiet sm" to={part.fullTo}>

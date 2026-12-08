@@ -601,32 +601,8 @@
   line-height: 1.25;
 }
 
-.continue-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.continue-bar > i {
-  position: relative;
-  flex: 1;
-  max-width: 200px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.continue-bar > i::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--f);
-  background: var(--accent);
+.continue-mins {
+  margin-top: 6px;
 }
 
 .continue-go {
