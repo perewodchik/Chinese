@@ -22,8 +22,9 @@ export interface InkSetup {
  * still scrolls. Strokes drawn in another frame (another column width, text
  * size, typeface or spacing) are not shown: the words have moved under them.
  */
-export function InkLayer({ ink, line, helped }: { ink: InkSetup; line: number; helped?: boolean }) {
-  const key = `${ink.offset + line}${helped ? 'h' : ''}`;
+export function InkLayer({ ink, line, helped, picture }: { ink: InkSetup; line: number; helped?: boolean; picture?: boolean }) {
+  // A paragraph's picture has a drawing of its own, in the picture's coordinates.
+  const key = `${ink.offset + line}${picture ? 'p' : helped ? 'h' : ''}`;
   const record = ink.drawings?.[key];
   const box = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(0);

@@ -2041,21 +2041,57 @@ label.rd-aa-row {
   margin: 4px 0 16px;
 }
 
+/* Square corners: a picture in a book is printed, not a card. The picture lies over its
+   box (absolute, not a height of 100%): Safari gave a box sized by aspect-ratio alone the
+   image's own height, and the picture sat askew in it. A tap shows it whole. */
 .rd-pic-frame {
+  position: relative;
   display: block;
   width: min(560px, 100%);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--card-2);
+  cursor: zoom-in;
 }
 
-.rd-pic-frame img {
+.rd-pic-frame img,
+.rd-pic-zoom img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Over a paragraph read with help the picture is the column's width, edge to edge with the text under it. */
+.rd-pair .rd-pic-frame {
+  width: 100%;
+}
+
+.rd-pic-zoom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.rd-pic-large {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--card-2);
+}
+
+.rd-pic-large img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* in the line-by-line layout it sits between the lines, under the numbers' column */
@@ -2100,7 +2136,6 @@ label.rd-aa-row {
 .rd-pic[data-size='beside'] .rd-pic-frame {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
 }
 
 /* a paragraph holds its picture, however short the paragraph */

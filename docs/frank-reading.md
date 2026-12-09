@@ -158,7 +158,9 @@ hairline of how far down the chapter you are. Nothing added.
 
 ### What goes quiet in this mode
 Underlines of unknown words, the new-word glosses in the margin, pinyin over
-words, pictures, the sentence's English on hold. The tap's word card stays.
+words, the sentence's English on hold. The tap's word card stays. A
+paragraph's picture stays, above both passages, the column's width, with
+square corners; a tap shows it whole in a dialog.
 
 ### Aa
 The page colour, the type, the size and the spacing as now. In place of
@@ -183,11 +185,13 @@ there next time, on either device.
 - **Drawing:** the pen button pressed, the Pencil draws and a finger still
   scrolls; out of it, nothing draws. A slim tool row drops under the bar:
   Pencil (grey), Pen (blue ink), Highlighter (yellow), Eraser (a whole
-  stroke), Undo, and Done. The word card does not open while drawing.
+  stroke), Undo, and Done. The word card does not open while drawing, nor
+  the picture's dialog.
 - **What is kept:** the strokes, by paragraph: each is drawn over one
   passage (the helped one or the plain one) and stored with that
   paragraph, in the paragraph's own coordinates. A stroke that runs past
-  its paragraph belongs to the one it started in.
+  its paragraph belongs to the one it started in. The paragraph's picture
+  has a drawing of its own (key `<line>p`), in the picture's coordinates.
 - **Text size:** strokes are kept with the column width, size and type they
   were drawn at. At another size they are not drawn (the words would have
   moved under them); the chapter's head says "Your drawing is at another

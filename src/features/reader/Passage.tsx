@@ -368,7 +368,17 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
           helped.map((hp, n) => (
             <div key={n} className="rd-pair">
               {/* The paragraph's picture over both of its passages, always large: there is no margin beside them. */}
-              {pictureOf(n) && <ParagraphPicture picture={pictureOf(n)!} size="large" marks={marks[n]} onMark={onPoint} retold={retold} />}
+              {pictureOf(n) && (
+                <ParagraphPicture
+                  picture={pictureOf(n)!}
+                  size="large"
+                  marks={marks[n]}
+                  onMark={onPoint}
+                  retold={retold}
+                  drawing={!!view.ink?.mode}
+                  ink={view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} picture />}
+                />
+              )}
               {/* The paragraph with help: each unknown word with its pinyin over it and its
                   meaning here after it, read straight through. */}
               {hp.helped && (
@@ -427,7 +437,17 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 .map((sc, k) => (
                   <SceneView key={`s${k}`} scene={sc} />
                 ))}
-              {pictureOf(n) && !beside && <ParagraphPicture picture={pictureOf(n)!} size="large" marks={marks[n]} onMark={onPoint} retold={retold} />}
+              {pictureOf(n) && !beside && (
+                <ParagraphPicture
+                  picture={pictureOf(n)!}
+                  size="large"
+                  marks={marks[n]}
+                  onMark={onPoint}
+                  retold={retold}
+                  drawing={!!view.ink?.mode}
+                  ink={view.ink && !story && <InkLayer ink={view.ink} line={p[0]!} picture />}
+                />
+              )}
               {/* The paragraph, and beside it on a wide page (under it on a
                   narrower one) its English and its new words. */}
               <div className="rd-row" data-pictured={pictureOf(n)?.key ? true : undefined}>
@@ -489,7 +509,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 <Fragment key={i}>
                   {pic && !beside && (
                     <li className="rd-line-pic">
-                      <ParagraphPicture picture={pic} size="large" marks={marks[paraStarts.get(i)!]} onMark={onPoint} retold={retold} />
+                      <ParagraphPicture picture={pic} size="large" marks={marks[paraStarts.get(i)!]} onMark={onPoint} retold={retold} drawing={!!view.ink?.mode} />
                     </li>
                   )}
                   <li

@@ -31,12 +31,23 @@ It is the learner's own reading, never put in the catalogue.
 |---|---|---|---|
 | 1 | 1–3 | 新来的 | The new one |
 | 2 | 3–6 | 同桌 | The desk mate |
+| 3 | 7–9 | 学霸 | The star student |
+| 4 | 10–11 | 别处的故乡 | A home somewhere else |
+| 5 | 12–14 | 借来的外套 | The borrowed coat |
 
-Both are on the learner's account (9 December 2026), in the session 撒野:
-89% and 93% of their characters known, a little easier than the 75–80%
-aimed at, so the next chapters can carry more new words. Their notation
-sources are in the Windows machine's git-ignored `.cache/saye/`. Next:
-chapter 3 from the novel's chapter 7.
+All five are on the learner's account (9 December 2026), in the session 撒野.
+Measured when added: 89%, 93%, 91%, 96% and 97% of their characters known,
+easier than the 75–80% aimed at even with more story a chapter. The
+learner's known words grow as they read, so from chapter 6 write with less
+explaining: fuller sentences, fewer of the 4–6-character pieces any HSK 2
+reader knows. Their notation sources are in the Windows machine's
+git-ignored `.cache/saye/`. Pictures: chapter 1's six are on; the rest wait
+until the learner asks. Next: chapter 6 from the novel's chapter 15
+(`https://www.zhenhunxiaoshuo.com/7992.html`; chapter n is `7964 + 2(n−1)`).
+New people met in 3–5: 王旭 (the class's self-made boss), 周敬 (in front,
+talks too much), 老鲁 (the loud English teacher), 猴子 (a local thug),
+李辉 and 李倩 (Jiang Cheng's brother and sister), 丁竹心 (心姐, Gu Fei's
+old neighbour), Gu Fei's mother.
 
 ## The people (names are helped once per chapter, kind `name`)
 
