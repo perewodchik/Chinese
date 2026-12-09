@@ -3915,7 +3915,16 @@ a.rd-more-row {
    meaning after it, small and in pencil, read straight through.
 ---------------------------------------------------------------------------- */
 .rd-pair {
+  min-width: 0;
+  max-width: 100%;
   margin: 0 0 20px;
+}
+
+/* Nothing in a book read with help may push the page sideways: on an iPad Safari scrolls
+   or zooms the whole page for a pixel that sticks out. */
+.rd-text:has(.rd-zh[data-help]) {
+  /* The text's own box, gutters and all, so the pinyin over a line's first or last word still shows. */
+  overflow-x: clip;
 }
 
 .rd-help {
@@ -3924,18 +3933,22 @@ a.rd-more-row {
   /* Just room for a row of pinyin over the helped words; nothing else needs it. */
   line-height: 1.85;
   text-indent: 0;
+  overflow-wrap: anywhere;
 }
 
-/* A word and its meaning never part across a line. */
-.rd-hw {
-  white-space: nowrap;
+/* A word keeps its first bracket; a long meaning may still wrap, so nothing runs past the column. */
+.rd-hw-en {
+  white-space: normal;
 }
 
-/* The pinyin hangs over the word without widening it: the characters keep their spacing. */
-.rd-hw-zh {
+/* The pinyin hangs over the word without widening it: the characters keep their spacing. An
+   inline-block (not the inline every other word is, `.rd-zh .w`): Safari places an absolute
+   child of an inline box from where the line starts, and the pinyin flew off the page. */
+.rd-zh .rd-hw-zh {
   position: relative;
   display: inline-block;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .rd-hw-py {
@@ -4008,7 +4021,10 @@ a.rd-more-row {
 
 .rd-ink {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: 100%;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -4058,6 +4074,8 @@ a.rd-more-row {
 
 .rd-ink-tools {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   margin: 0 0 12px;

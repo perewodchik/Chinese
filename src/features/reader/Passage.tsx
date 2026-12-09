@@ -389,9 +389,8 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                               </span>
                             </span>
                             <span className="rd-hw-en" lang="en">
-                              {' ('}
-                              {x.help.en}
-                              {') '}
+                              {/* A grammar note is already in brackets: not twice. */}
+                              {/^\(.*\)$/.test(x.help.en) ? ` ${x.help.en} ` : ` (${x.help.en}) `}
                             </span>
                           </span>
                         ) : (
