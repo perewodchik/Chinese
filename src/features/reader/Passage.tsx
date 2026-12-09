@@ -330,6 +330,8 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
 
   return (
     <article className="rd-passage" lang="zh">
+      {/* One drawing over the whole passage, so the Pencil draws anywhere on the page. */}
+      {view.ink && !comic && !story && <InkLayer ink={view.ink} helped={!!helped} />}
       <header className="rd-head">
         {heading}
         {head.kicker && <p className="rd-chapter hanzi">{head.kicker}</p>}
@@ -376,14 +378,12 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                   onMark={onPoint}
                   retold={retold}
                   drawing={!!view.ink?.mode}
-                  ink={view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} picture />}
                 />
               )}
               {/* The paragraph with help: each unknown word with its pinyin over it and its
                   meaning here after it, read straight through. */}
               {hp.helped && (
                 <p className="rd-help">
-                  {view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} helped />}
                   {hp.sentences.map((s) => (
                     <span key={s.line} className="sent" data-held={held === s.line || undefined} {...hold(s.line)}>
                       {s.pieces.map((x, k) =>
@@ -410,7 +410,6 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
               )}
               {/* The same paragraph plain, as a book's: this one is read aloud and followed. */}
               <p className="rd-para rd-plain">
-                {view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} />}
                 {hp.lines.map((i) => (
                   <span
                     key={i}
@@ -445,7 +444,6 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                   onMark={onPoint}
                   retold={retold}
                   drawing={!!view.ink?.mode}
-                  ink={view.ink && !story && <InkLayer ink={view.ink} line={p[0]!} picture />}
                 />
               )}
               {/* The paragraph, and beside it on a wide page (under it on a
@@ -454,7 +452,6 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 <p className="rd-para">
                   {/* The picture first, so it stands at the top of the block. */}
                   {pictureOf(n) && beside && <ParagraphPicture picture={pictureOf(n)!} size="beside" />}
-                  {view.ink && !story && <InkLayer ink={view.ink} line={p[0]!} />}
                   {p.map((i) => (
                     <span
                       key={i}

@@ -36,11 +36,14 @@ It is the learner's own reading, never put in the catalogue.
 | 5 | 12–14 | 借来的外套 | The borrowed coat |
 
 All five are on the learner's account (9 December 2026), in the session 撒野.
-Measured when added: 89%, 93%, 91%, 96% and 97% of their characters known,
-easier than the 75–80% aimed at even with more story a chapter. The
-learner's known words grow as they read, so from chapter 6 write with less
-explaining: fuller sentences, fewer of the 4–6-character pieces any HSK 2
-reader knows. Their notation sources are in the Windows machine's
+Chapters 3–5 were written again the same day, denser, to the learner's
+target of **85–90% known** (87%, 90%, 90%, measured with the chapters before
+counted as met): keep the novel's own words (讽刺, 下马威, 麻木, 扬言, 稀里哗啦)
+rather than paraphrasing them into HSK 1–2, and cut sentences made only of
+known characters. That makes a chapter 450–600 characters. Measure with
+`check` before adding; a chapter already on the account counts its own
+characters as known, so take it off first (`npm run texts -- remove <id>`).
+Their notation sources are in the Windows machine's
 git-ignored `.cache/saye/`. Pictures: chapter 1's six are on; the rest wait
 until the learner asks. Next: chapter 6 from the novel's chapter 15
 (`https://www.zhenhunxiaoshuo.com/7992.html`; chapter n is `7964 + 2(n−1)`).

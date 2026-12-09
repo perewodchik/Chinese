@@ -699,6 +699,7 @@ const USAGE = `
   npm run texts -- lines <text id> <lines.json>
   npm run texts -- put <text id> <picture for ¶1> <picture for ¶2> …
   npm run texts -- first <text id>    the text first in its session (a preface added after the chapters)
+  npm run texts -- remove <text id> …    texts off the shelf and out of their sessions (a chapter to be written again)
   npm run texts -- record [--voice wang] [--set <id or name>]    on the Mac: the texts, read aloud for the site
 `;
 
@@ -818,6 +819,35 @@ async function main(argv: string[]) {
         const next = { ...document, texts: texts.map((t) => (t.id === textId ? { ...t, lines } : t)) };
         if (values['dry-run'] || (await account.write(revision, next))) {
           console.log(`  ${text.titleZh || text.title}: ${Object.keys(wanted).length} line(s) rewritten${values['dry-run'] ? ' (dry run)' : ''}`);
+          return;
+        }
+        if (attempt === 3) throw new Error('The workspace kept changing under this save. Try again in a minute.');
+      }
+    } finally {
+      await account.close();
+    }
+  }
+  if (command === 'remove') {
+    // Texts taken off the shelf, as the app's Delete does, and out of their sessions' order:
+    // how a chapter written again replaces the one on the account.
+    if (!positionals.length) throw new Error(`Which texts?
+${USAGE}`);
+    const account = await openAccount();
+    try {
+      for (let attempt = 1; ; attempt++) {
+        const { revision, document } = await account.read();
+        if (!isDoc(document)) throw new Error(`${account.where} has never saved anything.`);
+        const { texts, sets } = shelfOf(document);
+        const gone = new Set(positionals);
+        const missing = positionals.filter((id) => !texts.some((t) => t.id === id));
+        if (missing.length) throw new Error(`No text ${missing.join(', ')} on ${account.where}.`);
+        const next = {
+          ...document,
+          texts: texts.filter((t) => !gone.has(t.id)),
+          sets: sets.map((x) => (x.order ? { ...x, order: x.order.filter((id) => !gone.has(id)) } : x)),
+        };
+        if (values['dry-run'] || (await account.write(revision, next))) {
+          for (const id of positionals) console.log(`  ${texts.find((t) => t.id === id)!.titleZh} — off the shelf${values['dry-run'] ? ' (dry run)' : ''}`);
           return;
         }
         if (attempt === 3) throw new Error('The workspace kept changing under this save. Try again in a minute.');

@@ -4038,12 +4038,11 @@ a.rd-more-row {
 }
 
 /* ----------------------------------------------------------------------------
-   Drawing on the page with the Pencil (docs/frank-reading.md): a layer over
-   each paragraph, in its own coordinates. Out of drawing every tap goes
-   through it to the words.
+   Drawing on the page with the Pencil (docs/frank-reading.md): one layer over
+   the whole passage, title, pictures and margins included. Out of drawing
+   every tap goes through it to the words.
 ---------------------------------------------------------------------------- */
-.rd-para,
-.rd-help {
+.rd-passage {
   position: relative;
 }
 

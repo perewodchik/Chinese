@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { pictureUrl } from '../../api/pictures';
 import type { TextPicture } from '../../domain/pictures';
 import type { TextLine } from '../../domain/text';
@@ -18,7 +18,7 @@ export interface PictureMark {
  * beside its first lines, the text running round it. Both modes preserve the
  * picture's own aspect ratio (4:3, 16:9, etc.) so nothing is cropped. A tap
  * shows it whole in a dialog, except while the learner draws: then the Pencil
- * draws on it (`ink`, a layer of its own over the picture).
+ * draws on it, as on the rest of the page.
  *
  * A comic's page photo carries its lines' places (`marks`): each is a spot on
  * the photo, and a tap there lights that line in the text under the photo and
@@ -38,7 +38,6 @@ export function ParagraphPicture({
   marks,
   onMark,
   retold,
-  ink,
   drawing,
 }: {
   picture: TextPicture;
@@ -47,8 +46,6 @@ export function ParagraphPicture({
   onMark?: (i: number) => void;
   /** the easier retelling: its lines are laid over the book's on the page */
   retold?: boolean;
-  /** a drawing layer over the picture */
-  ink?: ReactNode;
   /** the learner is drawing: a tap is a stroke, not a request to see the picture larger */
   drawing?: boolean;
 }) {
@@ -107,7 +104,6 @@ export function ParagraphPicture({
           aria-label="Show the picture larger"
         >
           <img src={src} alt="" width={picture.w} height={picture.h} loading="lazy" decoding="async" />
-          {ink}
         </span>
       )}
       {open && (

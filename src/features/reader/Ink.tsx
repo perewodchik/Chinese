@@ -17,14 +17,16 @@ export interface InkSetup {
 }
 
 /**
- * One paragraph's drawing, over it. Out of drawing it lets every tap through
- * to the words; in it, the Pencil (or a mouse) draws or erases and a finger
- * still scrolls. Strokes drawn in another frame (another column width, text
- * size, typeface or spacing) are not shown: the words have moved under them.
+ * The drawing over the whole text, title, pictures and margins included: one
+ * sheet of tracing paper on the page, so a stroke goes wherever the Pencil
+ * does. Out of drawing it lets every tap through to the words; in it, the
+ * Pencil (or a mouse) draws or erases and a finger still scrolls. Strokes
+ * drawn in another frame (another column width, text size, typeface or
+ * spacing) are not shown: the words have moved under them. The page with help
+ * and the plain page are laid out differently, so each has its own drawing.
  */
-export function InkLayer({ ink, line, helped, picture }: { ink: InkSetup; line: number; helped?: boolean; picture?: boolean }) {
-  // A paragraph's picture has a drawing of its own, in the picture's coordinates.
-  const key = `${ink.offset + line}${picture ? 'p' : helped ? 'h' : ''}`;
+export function InkLayer({ ink, helped }: { ink: InkSetup; helped?: boolean }) {
+  const key = `${ink.offset}w${helped ? 'h' : ''}`;
   const record = ink.drawings?.[key];
   const box = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(0);

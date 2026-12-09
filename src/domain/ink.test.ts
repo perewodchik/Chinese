@@ -42,6 +42,7 @@ describe('drawing on the page', () => {
       '3': { at: 5, frame: 'f', strokes: ['p1,2', 'bad', 7] },
       '4h': { at: 1, frame: 'f', strokes: [] },
       '4p': { at: 2, frame: 'g', strokes: [] },
+      '0wh': { at: 3, frame: 'g', strokes: [] },
       x: {},
       '5': { at: 'no' },
     });
@@ -49,6 +50,7 @@ describe('drawing on the page', () => {
       '3': { at: 5, frame: 'f', strokes: ['p1,2'] },
       '4h': { at: 1, frame: 'f', strokes: [] },
       '4p': { at: 2, frame: 'g', strokes: [] },
+      '0wh': { at: 3, frame: 'g', strokes: [] },
     });
     const later = mergeDrawings(d, { '3': { at: 9, frame: 'f', strokes: [] } });
     assert.deepEqual(later!['3']!.strokes, []);

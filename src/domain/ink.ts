@@ -86,12 +86,12 @@ export function touches(s: InkStroke, x: number, y: number, r: number): boolean 
   return false;
 }
 
-/** Drawings as stored, checked: a paragraph's key (its first line, `h` for its helped passage, `p` for its picture), a time, a frame, and strokes that unpack. */
+/** Drawings as stored, checked: a paragraph's key (`<first line>w` for the whole page of a part, `wh` with help; the older `<line>`, `h` and `p` were a paragraph's, a helped passage's and a picture's), a time, a frame, and strokes that unpack. */
 export function drawingsFrom(v: unknown): Record<string, InkRecord> | undefined {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
   const out: Record<string, InkRecord> = {};
   for (const [k, raw] of Object.entries(v as Record<string, unknown>)) {
-    if (!/^\d{1,4}[hp]?$/.test(k) || !raw || typeof raw !== 'object') continue;
+    if (!/^\d{1,4}(h|p|w|wh)?$/.test(k) || !raw || typeof raw !== 'object') continue;
     const r = raw as Record<string, unknown>;
     if (typeof r.at !== 'number' || !Number.isFinite(r.at) || typeof r.frame !== 'string' || r.frame.length > 80 || !Array.isArray(r.strokes)) continue;
     const strokes = r.strokes

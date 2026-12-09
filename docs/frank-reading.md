@@ -187,11 +187,13 @@ there next time, on either device.
   Pencil (grey), Pen (blue ink), Highlighter (yellow), Eraser (a whole
   stroke), Undo, and Done. The word card does not open while drawing, nor
   the picture's dialog.
-- **What is kept:** the strokes, by paragraph: each is drawn over one
-  passage (the helped one or the plain one) and stored with that
-  paragraph, in the paragraph's own coordinates. A stroke that runs past
-  its paragraph belongs to the one it started in. The paragraph's picture
-  has a drawing of its own (key `<line>p`), in the picture's coordinates.
+- **What is kept:** the strokes of the whole page: one layer lies over the
+  passage, title, pictures and margins included, so the Pencil draws
+  anywhere, and the strokes are stored with the chapter (or the part of it
+  shown) in the page's own coordinates. The page with help and the plain
+  page are laid out differently, so each has its own drawing (keys
+  `<first line>wh` and `<first line>w`). Drawings made before, one per
+  paragraph, are kept but no longer shown.
 - **Text size:** strokes are kept with the column width, size and type they
   were drawn at. At another size they are not drawn (the words would have
   moved under them); the chapter's head says "Your drawing is at another
