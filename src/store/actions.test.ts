@@ -181,6 +181,16 @@ describe('a book of the shared catalogue', () => {
   });
 });
 
+describe('a book read with help', () => {
+  it('stays read with help when two devices meet, whichever had it', () => {
+    const shelf = (reading?: 'help') => ({ id: 's', name: '撒野', createdAt: 1, ...(reading && { reading }) });
+    const merged = (a?: 'help', b?: 'help') => mergeStates({ ...emptyState(), sets: [shelf(a)] }, { ...emptyState(), sets: [shelf(b)] }).sets[0]?.reading;
+    assert.equal(merged(undefined, 'help'), 'help');
+    assert.equal(merged('help', undefined), 'help');
+    assert.equal(merged(undefined, undefined), undefined);
+  });
+});
+
 describe('radicals', () => {
   it('adds a radical to a set once, however often the change is replayed', () => {
     const set = {

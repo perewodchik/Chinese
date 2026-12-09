@@ -22,6 +22,11 @@ const line = z.object({
   a: short(600).optional(),
   who: short(60).optional(),
   kind: z.enum(['bubble', 'caption', 'sfx', 'sign', 'note']).optional(),
+  help: z
+    .array(z.object({ zh: short(60), py: short(160), en: short(80), kind: z.enum(['word', 'phrase', 'name', 'grammar']) }))
+    .max(200)
+    .optional(),
+  lit: short(1500).optional(),
 });
 
 const picture = z.object({

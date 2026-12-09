@@ -52,7 +52,9 @@ export function mergeStates(account: AppState, incoming: AppState): AppState {
       const skip = theirs.skip?.length ? { skip: [...new Set([...(ours.skip ?? []), ...theirs.skip])] } : {};
       // The catalogue book it is, at the newer version of the two.
       const catalog = !ours.catalog || (theirs.catalog && theirs.catalog.version > ours.catalog.version) ? theirs.catalog : ours.catalog;
-      return { ...ours, ...study, ...skip, ...(catalog ? { catalog } : {}) };
+      // read with help on either device, read with help: it is set when the book is made
+      const reading = ours.reading ?? theirs.reading;
+      return { ...ours, ...study, ...skip, ...(catalog ? { catalog } : {}), ...(reading ? { reading } : {}) };
     }).sort((a, b) => b.createdAt - a.createdAt),
     plan: account.plan ?? incoming.plan,
     listPlan: account.listPlan ?? incoming.listPlan,

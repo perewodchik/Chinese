@@ -350,6 +350,12 @@ export interface TextSet {
    * an admin, whose next publish then makes a new version of the same book.
    */
   catalog?: { id: string; version: number };
+  /**
+   * How the book is read: 'help' for Ilya Frank's way, each paragraph first
+   * with the unknown words glossed, then plain (docs/frank-reading.md). Set
+   * when the book is made; absent for every other book.
+   */
+  reading?: 'help';
 }
 
 export interface GeneratedText {

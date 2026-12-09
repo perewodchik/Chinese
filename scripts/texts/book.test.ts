@@ -71,6 +71,29 @@ describe('book passages onto the shelf', () => {
     assert.throws(() => addBookTexts(doc(), long, options({ newSet: 'X' })), /“太长” is not a text the site takes/);
   });
 
+  it('a book read with help: every line checked, the help kept, the session marked', () => {
+    const line = (help: unknown) => ({ zh: '天很冷。', py: 'tiān hěn lěng', en: 'It was cold.', lit: 'Sky very cold.', help });
+    const good = [
+      { zh: '天', py: 'tiān', en: 'the weather', kind: 'word' },
+      { zh: '很冷', py: 'hěn lěng', en: 'very cold', kind: 'phrase' },
+      { zh: '。', py: '', en: '', kind: 'word' },
+    ];
+    const book = (help: unknown) => JSON.stringify({ texts: [{ title: 'Cold', titleZh: '冷', lines: [line(help)] }] });
+    const r = addBookTexts(doc(), book(good), options({ newSet: '撒野', helpReading: true }));
+    const set = (r.document.sets as TextSet[])[0];
+    assert.equal(set.reading, 'help');
+    const kept = r.added[0].text.lines[0];
+    assert.deepEqual(kept.help, good);
+    assert.equal(kept.lit, 'Sky very cold.');
+    // Pieces that do not make the line, or a line with none, are refused with the line named.
+    assert.throws(() => addBookTexts(doc(), book(good.slice(0, 2)), options({ newSet: '撒野', helpReading: true })), /“冷”, line 1: the help pieces make/);
+    assert.throws(() => addBookTexts(doc(), book(undefined), options({ newSet: '撒野', helpReading: true })), /line 1: it has no help/);
+    // An existing session is marked too, and an ordinary add marks nothing.
+    const into = addBookTexts(doc(), book(good), options({ set: 'Evening', helpReading: true }));
+    assert.equal((into.document.sets as TextSet[])[0].reading, 'help');
+    assert.equal((addBookTexts(doc(), reply, options({ set: 'Evening' })).document.sets as TextSet[])[0].reading, undefined);
+  });
+
   it('a new session goes first, its passages in the order given, everything else untouched', () => {
     const r = addBookTexts(doc(), reply, options({ newSet: 'Why? (book)' }));
     assert.equal(r.madeSet, true);

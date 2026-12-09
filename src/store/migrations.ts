@@ -261,6 +261,7 @@ function setFrom(v: unknown): TextSet | null {
     ...optional('study', arr<string>(s.study).filter((x): x is ItemId => typeof x === 'string' && x.length > 1)),
     ...optional('skip', arr<string>(s.skip).filter((x): x is string => typeof x === 'string' && x.length > 0)),
     ...optional('catalog', catalogFrom(s.catalog)),
+    ...optional('reading', s.reading === 'help' ? ('help' as const) : undefined),
   };
 }
 
