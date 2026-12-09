@@ -5,7 +5,7 @@ import { alignPinyin, charLevels as countLevels, paragraphs, stepsAbove, wordBan
 import { segment, writerHints } from '../../domain/segment';
 import { itemForToken } from '../../domain/words';
 import { pictureAbove } from '../../domain/pictures';
-import { helpedPassages } from '../../domain/helpReading';
+import { helpedCount, helpedPassages } from '../../domain/helpReading';
 import { hskLabel, isHanzi, type GeneratedText } from '../../domain/text';
 import { useOpenItem } from '../../navigation/itemDrawer';
 import { useLevelOf, useWordLevel } from '../shared/levels';
@@ -336,6 +336,11 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
         </div>
         {head.en && head.en !== head.zh && <p className="rd-subtitle">{head.en}</p>}
         {partNote}
+        {helped && (
+          <p className="rd-help-note">
+            {helpedCount(helped)} {helpedCount(helped) === 1 ? 'word' : 'words'} explained. Hold a sentence for its translation.
+          </p>
+        )}
       </header>
 
       {story && (

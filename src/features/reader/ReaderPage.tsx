@@ -287,7 +287,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
 
   // A book read with help, on a device not set to Plain, and a chapter written for it: each
   // paragraph with help, then plain, and everything else on the page quiet (docs/frank-reading.md).
-  const [helpMode] = useHelpMode();
+  const [helpMode, setHelpMode] = useHelpMode();
   const helpBook = set?.reading === 'help' && isHelpText(text);
   const help = helpBook && helpMode === 'on';
   const view: ReaderView = {
@@ -641,6 +641,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
           setTurn={setTurn}
           follow={follow}
           setFollow={setFollow}
+          help={set?.reading === 'help' ? { mode: helpMode, set: setHelpMode } : undefined}
         />
         {/* A book's own ⋯ is on its page; a text on its own keeps one here. */}
         {!set && (

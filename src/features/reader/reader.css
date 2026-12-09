@@ -3988,3 +3988,10 @@ a.rd-more-row {
   line-height: 1.5;
   color: var(--ink-2);
 }
+
+.rd-help-note {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
