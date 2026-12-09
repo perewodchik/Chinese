@@ -1,23 +1,8 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
-import {
-  addPoint,
-  inkFrame,
-  packStroke,
-  touches,
-  unpackStroke,
-  type InkRecord,
-  type InkStroke,
-  type InkTool,
-} from "../../domain/ink";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { addPoint, inkFrame, packStroke, touches, unpackStroke, type InkRecord, type InkStroke, type InkTool } from '../../domain/ink';
 
 /** What the Pencil does now: one of the inks, the eraser, or nothing (out of drawing, nothing draws). */
-export type InkMode = InkTool | "eraser" | null;
+export type InkMode = InkTool | 'eraser' | null;
 
 /** Everything a paragraph's layer needs from the page (docs/frank-reading.md, "Drawing on the page"). */
 export interface InkSetup {
@@ -37,16 +22,8 @@ export interface InkSetup {
  * still scrolls. Strokes drawn in another frame (another column width, text
  * size, typeface or spacing) are not shown: the words have moved under them.
  */
-export function InkLayer({
-  ink,
-  line,
-  helped,
-}: {
-  ink: InkSetup;
-  line: number;
-  helped?: boolean;
-}) {
-  const key = `${ink.offset + line}${helped ? "h" : ""}`;
+export function InkLayer({ ink, line, helped }: { ink: InkSetup; line: number; helped?: boolean }) {
+  const key = `${ink.offset + line}${helped ? 'h' : ''}`;
   const record = ink.drawings?.[key];
   const box = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(0);
@@ -61,9 +38,7 @@ export function InkLayer({
   }, []);
   const frame = inkFrame(width, ink.scale, ink.font, ink.spacing);
   const here = record && record.frame === frame ? record.strokes : [];
-  const strokes = here
-    .map(unpackStroke)
-    .filter((s): s is InkStroke => s !== null);
+  const strokes = here.map(unpackStroke).filter((s): s is InkStroke => s !== null);
 
   const [live, setLive] = useState<InkStroke | null>(null);
   const liveRef = useRef<InkStroke | null>(null);
@@ -75,18 +50,13 @@ export function InkLayer({
     const el = box.current;
     if (!el || !ink.mode) return;
     const stylus = (e: TouchEvent) => {
-      if (
-        [...e.touches].some(
-          (t) => (t as Touch & { touchType?: string }).touchType === "stylus",
-        )
-      )
-        e.preventDefault();
+      if ([...e.touches].some((t) => (t as Touch & { touchType?: string }).touchType === 'stylus')) e.preventDefault();
     };
-    el.addEventListener("touchstart", stylus, { passive: false });
-    el.addEventListener("touchmove", stylus, { passive: false });
+    el.addEventListener('touchstart', stylus, { passive: false });
+    el.addEventListener('touchmove', stylus, { passive: false });
     return () => {
-      el.removeEventListener("touchstart", stylus);
-      el.removeEventListener("touchmove", stylus);
+      el.removeEventListener('touchstart', stylus);
+      el.removeEventListener('touchmove', stylus);
     };
   }, [ink.mode]);
 
@@ -96,18 +66,17 @@ export function InkLayer({
   };
   const erase = (x: number, y: number) => {
     strokes.forEach((s, i) => {
-      if (!erased.current!.has(i) && touches(s, x, y, 10))
-        erased.current!.add(i);
+      if (!erased.current!.has(i) && touches(s, x, y, 10)) erased.current!.add(i);
     });
     redraw((n) => n + 1);
   };
 
   const down = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (!ink.mode || e.pointerType === "touch") return;
+    if (!ink.mode || e.pointerType === 'touch') return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const [x, y] = at(e);
-    if (ink.mode === "eraser") {
+    if (ink.mode === 'eraser') {
       erased.current = new Set();
       erase(x, y);
       return;
@@ -120,11 +89,8 @@ export function InkLayer({
     if (erased.current) return erase(...at(e));
     const s = liveRef.current;
     if (!s) return;
-    const all = (e.nativeEvent as PointerEvent).getCoalescedEvents?.() ?? [
-      e.nativeEvent,
-    ];
-    for (const p of all.length ? all : [e.nativeEvent])
-      addPoint(s.points, ...at(p));
+    const all = (e.nativeEvent as PointerEvent).getCoalescedEvents?.() ?? [e.nativeEvent];
+    for (const p of all.length ? all : [e.nativeEvent]) addPoint(s.points, ...at(p));
     setLive({ ...s, points: [...s.points] });
   };
   const up = () => {
@@ -161,21 +127,17 @@ export function InkLayer({
       onPointerCancel={up}
     >
       {[...shown, ...(live ? [live] : [])].map((s, i) => (
-        <polyline
-          key={i}
-          className={`rd-ink-${s.tool}`}
-          points={s.points.join(" ")}
-        />
+        <polyline key={i} className={`rd-ink-${s.tool}`} points={s.points.join(' ')} />
       ))}
     </svg>
   );
 }
 
 const TOOLS: Array<{ mode: Exclude<InkMode, null>; label: string }> = [
-  { mode: "pencil", label: "Pencil" },
-  { mode: "pen", label: "Pen" },
-  { mode: "marker", label: "Highlighter" },
-  { mode: "eraser", label: "Eraser" },
+  { mode: 'pencil', label: 'Pencil' },
+  { mode: 'pen', label: 'Pen' },
+  { mode: 'marker', label: 'Highlighter' },
+  { mode: 'eraser', label: 'Eraser' },
 ];
 
 /** The slim row under the bar while drawing: the tools, Undo, Clear and Done. */
@@ -200,14 +162,7 @@ export function InkTools({
     <div className="rd-ink-tools no-print" role="toolbar" aria-label="Drawing">
       <div className="seg sm" role="group" aria-label="Tool">
         {TOOLS.map((t) => (
-          <button
-            key={t.mode}
-            className="rd-ink-tool"
-            aria-pressed={mode === t.mode}
-            aria-label={t.label}
-            title={t.label}
-            onClick={() => onMode(t.mode)}
-          >
+          <button key={t.mode} className="rd-ink-tool" aria-pressed={mode === t.mode} aria-label={t.label} title={t.label} onClick={() => onMode(t.mode)}>
             <span className="rd-ink-swatch" data-tool={t.mode} aria-hidden />
           </button>
         ))}
