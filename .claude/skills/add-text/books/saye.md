@@ -32,10 +32,11 @@ It is the learner's own reading, never put in the catalogue.
 | 1 | 1–3 | 新来的 | The new one |
 | 2 | 3–6 | 同桌 | The desk mate |
 
-Chapters 1–2 were written on the Windows machine (sources in its git-ignored
-`.cache/saye/`, built JSON beside them) and tried on a test database; put
-them on the learner's account from a machine that has `.env`, or with
-HANZI_SITE and HANZI_TOKEN. Next: chapter 3 from the novel's chapter 7.
+Both are on the learner's account (9 December 2026), in the session 撒野:
+89% and 93% of their characters known, a little easier than the 75–80%
+aimed at, so the next chapters can carry more new words. Their notation
+sources are in the Windows machine's git-ignored `.cache/saye/`. Next:
+chapter 3 from the novel's chapter 7.
 
 ## The people (names are helped once per chapter, kind `name`)
 
