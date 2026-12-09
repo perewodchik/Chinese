@@ -136,6 +136,26 @@ export interface TextLine {
   box?: [number, number, number, number];
   /** in a story with choices: the node it belongs to */
   node?: string;
+  /**
+   * In a book read with help (docs/frank-reading.md): the line cut into
+   * pieces, in order, covering it whole, each with its meaning in this
+   * sentence. Function words and punctuation have an empty meaning.
+   */
+  help?: HelpPiece[];
+  /** in a book read with help: the sentence word for word, in the Chinese order */
+  lit?: string;
+}
+
+/** What a piece of a helped line is: a word, a phrase that means more than its words, a name, or a grammar point. */
+export type HelpKind = 'word' | 'phrase' | 'name' | 'grammar';
+
+/** One piece of a line read with help, and what it means where it stands. */
+export interface HelpPiece {
+  zh: string;
+  py: string;
+  /** its meaning in this sentence, a few words; empty for a function word or punctuation */
+  en: string;
+  kind: HelpKind;
 }
 
 export interface TextWord {
