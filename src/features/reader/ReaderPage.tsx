@@ -28,6 +28,7 @@ import { SpeakPart, useLineBests } from './ChapterTabs';
 import { useItemDrawer, useOpenItem } from '../../navigation/itemDrawer';
 import { useWordDock } from '../../navigation/wordDock';
 import { Passage, type ReaderView } from './Passage';
+import { isHelpText } from '../../domain/helpReading';
 import { onReadThrough, prefetchPassage, useReading } from './readAloud';
 import {
   HAN_FONT_STACK,
@@ -42,6 +43,7 @@ import {
   usePictureMode,
   usePinyinMode,
   useTranslationMode,
+  useHelpMode,
 } from './readerView';
 import { DockPlayer, type PlayerControl } from './DockPlayer';
 import { AaMenu } from './AaMenu';
@@ -283,19 +285,26 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => setRevealed(new Set()), [viewKey]);
 
+  // A book read with help, on a device not set to Plain, and a chapter written for it: each
+  // paragraph with help, then plain, and everything else on the page quiet (docs/frank-reading.md).
+  const [helpMode] = useHelpMode();
+  const helpBook = set?.reading === 'help' && isHelpText(text);
+  const help = helpBook && helpMode === 'on';
   const view: ReaderView = {
     // One way of setting the text now: paragraphs, as a book sets them (Lines went with the redesign).
     layout: 'paragraph',
-    pinyin,
-    translation,
+    pinyin: help ? 'off' : pinyin,
+    translation: help ? 'hidden' : translation,
     traditional: false,
-    markUnknown: settings.markUnknown,
+    markUnknown: help ? false : settings.markUnknown,
     markAbove: false,
     target: settings.targetHsk,
     // Dialogue as a comic is no longer offered: a dialogue reads as any text.
     comic: false,
-    pictures,
+    pictures: help ? 'off' : pictures,
     glosses: false,
+    help,
+    skip: set?.skip,
   };
 
   /* -------------------------------------------------------- the voice */

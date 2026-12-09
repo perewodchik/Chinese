@@ -3907,3 +3907,84 @@ a.rd-more-row {
 .rd-aside {
   margin: 10px 0 0;
 }
+
+/* ----------------------------------------------------------------------------
+   Read with help, Ilya Frank's way (docs/frank-reading.md): each paragraph
+   first with help, on the page, then plain on a well, as a book's. The help
+   is a crib: a little smaller, the unknown word's pinyin over it and its
+   meaning after it, small and in pencil, read straight through.
+---------------------------------------------------------------------------- */
+.rd-pair {
+  margin: 0 0 20px;
+}
+
+.rd-help {
+  margin: 0 0 8px;
+  font-size: 0.86em;
+  /* Just room for a row of pinyin over the helped words; nothing else needs it. */
+  line-height: 1.85;
+  text-indent: 0;
+}
+
+/* A word and its meaning never part across a line. */
+.rd-hw {
+  white-space: nowrap;
+}
+
+/* The pinyin hangs over the word without widening it: the characters keep their spacing. */
+.rd-hw-zh {
+  position: relative;
+  display: inline-block;
+  line-height: 1.25;
+}
+
+.rd-hw-py {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font: 500 calc(11px * var(--reader-scale, 1)) / 1 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--py);
+  pointer-events: none;
+}
+
+.rd-hw-en {
+  font: 400 calc(13px * var(--reader-scale, 1)) / 1 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.rd-zh[data-help] .rd-plain {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-radius: 14px;
+  background: var(--card-2);
+  line-height: 1.55;
+}
+
+/* A held sentence's card in a book read with help: word for word, then as English says it. */
+.rd-peek-two {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.rd-peek-two dt {
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--ink-3);
+}
+
+.rd-peek-two dd {
+  margin: 0;
+}
+
+.rd-peek-lit {
+  font-family: var(--read);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
