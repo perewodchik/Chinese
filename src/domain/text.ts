@@ -1,5 +1,6 @@
 import type { ItemId } from './ids';
 import type { TextPicture } from './pictures';
+import { mergeDrawings, type InkRecord } from './ink';
 import type { Scene, Story } from './story';
 /**
  * Reading passages, and the plan that produces them.
@@ -452,6 +453,8 @@ export interface TextStudy {
    * it does not bring it back: of two records, the later `at` wins.
    */
   marks?: Record<string, SentenceMark>;
+  /** what was drawn on the page with the Pencil, by paragraph (`ink.ts`) */
+  drawings?: Record<string, InkRecord>;
 }
 
 /** A sentence highlighted, with the learner's note on it if they wrote one. */
@@ -498,6 +501,7 @@ export function mergeStudy(a: TextStudy | undefined, b: TextStudy | undefined): 
     ...optionalField('dictated', max(a.dictated, b.dictated)),
     ...optionalField('parasRead', union(a.parasRead, b.parasRead)),
     ...optionalField('marks', mergeMarks(a.marks, b.marks)),
+    ...optionalField('drawings', mergeDrawings(a.drawings, b.drawings)),
   };
 }
 

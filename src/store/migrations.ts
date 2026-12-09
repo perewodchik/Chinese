@@ -25,6 +25,7 @@ import {
   radicalsFrom,
   radicalsFromLegacy,
 } from './radicalState';
+import { drawingsFrom } from '../domain/ink';
 import {
   DEFAULT_SETTINGS,
   emptyState,
@@ -291,6 +292,7 @@ function studyFrom(v: unknown): TextStudy | undefined {
     ...optional('dictated', typeof s.dictated === 'number' && Number.isInteger(s.dictated) && s.dictated > 0 ? s.dictated : undefined),
     ...optional('parasRead', arr<number>(s.parasRead).filter((n) => Number.isInteger(n) && n >= 0)),
     ...optional('marks', marksFrom(s.marks)),
+    ...optional('drawings', drawingsFrom(s.drawings)),
   };
   return Object.keys(out).length ? out : undefined;
 }

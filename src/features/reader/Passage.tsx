@@ -6,6 +6,7 @@ import { segment, writerHints } from '../../domain/segment';
 import { itemForToken } from '../../domain/words';
 import { pictureAbove } from '../../domain/pictures';
 import { helpedCount, helpedPassages } from '../../domain/helpReading';
+import { InkLayer, type InkSetup } from './Ink';
 import { hskLabel, isHanzi, type GeneratedText } from '../../domain/text';
 import { useOpenItem } from '../../navigation/itemDrawer';
 import { useLevelOf, useWordLevel } from '../shared/levels';
@@ -44,6 +45,8 @@ export interface ReaderView {
   help?: boolean;
   /** the book's words put aside: never helped */
   skip?: readonly string[];
+  /** drawing with the Pencil on a wide page: the layer over each paragraph */
+  ink?: InkSetup;
 }
 
 /** A word's pinyin and its first sense: the text's own list first, then the syllabus, the writer's notes, the character. */
@@ -373,6 +376,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                   meaning here after it, read straight through. */}
               {hp.helped && (
                 <p className="rd-help">
+                  {view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} helped />}
                   {hp.sentences.map((s) => (
                     <span key={s.line} className="sent" data-held={held === s.line || undefined} {...hold(s.line)}>
                       {s.pieces.map((x, k) =>
@@ -400,6 +404,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
               )}
               {/* The same paragraph plain, as a book's: this one is read aloud and followed. */}
               <p className="rd-para rd-plain">
+                {view.ink && <InkLayer ink={view.ink} line={hp.lines[0]!} />}
                 {hp.lines.map((i) => (
                   <span
                     key={i}
@@ -433,6 +438,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 <p className="rd-para">
                   {/* The picture first, so it stands at the top of the block. */}
                   {pictureOf(n) && beside && <ParagraphPicture picture={pictureOf(n)!} size="beside" />}
+                  {view.ink && !story && <InkLayer ink={view.ink} line={p[0]!} />}
                   {p.map((i) => (
                     <span
                       key={i}

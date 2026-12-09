@@ -3995,3 +3995,122 @@ a.rd-more-row {
   line-height: 1.5;
   color: var(--ink-3);
 }
+
+/* ----------------------------------------------------------------------------
+   Drawing on the page with the Pencil (docs/frank-reading.md): a layer over
+   each paragraph, in its own coordinates. Out of drawing every tap goes
+   through it to the words.
+---------------------------------------------------------------------------- */
+.rd-para,
+.rd-help {
+  position: relative;
+}
+
+.rd-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rd-ink[data-drawing] {
+  pointer-events: auto;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rd-ink[data-drawing='eraser'] {
+  cursor: cell;
+}
+
+.rd-ink polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rd-ink-pencil {
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+}
+
+.rd-ink-pen {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.rd-ink-marker {
+  stroke: var(--hl);
+  stroke-width: 16;
+  stroke-linecap: butt;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] .rd-ink-marker {
+  mix-blend-mode: screen;
+}
+
+.rd-ink-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+}
+
+.rd-ink-tools .rd-ink-tool {
+  min-width: 44px;
+}
+
+.rd-ink-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.rd-ink-swatch[data-tool='pencil'] {
+  background: var(--ink-3);
+}
+
+.rd-ink-swatch[data-tool='pen'] {
+  background: var(--accent);
+}
+
+.rd-ink-swatch[data-tool='marker'] {
+  background: var(--hl);
+}
+
+.rd-ink-swatch[data-tool='eraser'] {
+  border: 1.5px solid var(--ink-3);
+}
+
+.rd-ink-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* Only where there is room to write: an iPad, either way up. */
+.rd-bar-ink {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .rd-bar-ink {
+    display: inline-flex;
+  }
+}

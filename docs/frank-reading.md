@@ -196,8 +196,13 @@ there next time, on either device.
   between devices; each paragraph's strokes as one record, the later of two
   wins. Points are rounded to a tenth of a pixel and packed, so a page of
   notes stays a few kilobytes.
-- **Cleared:** Undo while drawing; ⋯ › Clear drawings on this chapter, with
-  a confirmation.
+- **Cleared:** Undo while drawing (this visit's strokes, one at a time);
+  Clear in the tool row takes everything drawn on the chapter, with a
+  confirmation. (Not under ⋯: a book's chapter has no ⋯ of its own.)
+- **Built:** `src/domain/ink.ts` (packing, the frame, the merge),
+  `src/features/reader/Ink.tsx` (the layer over each paragraph, the tool
+  row). Strokes are kept by the paragraph's first line in the whole
+  chapter, `h` after it for the helped passage.
 
 ## States
 

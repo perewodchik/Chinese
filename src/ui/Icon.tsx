@@ -28,7 +28,8 @@ export type IconName =
   | 'contents'
   | 'listen'
   | 'sort'
-  | 'pin';
+  | 'pin'
+  | 'pencil';
 
 const PATHS: Record<IconName, JSX.Element> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -60,6 +61,7 @@ const PATHS: Record<IconName, JSX.Element> = {
   minus: <path d="M5 12h14" />,
   pin: <path d="M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  pencil: <path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3" />,
   search: (
     <>
       <circle cx="11" cy="11" r="6" />
