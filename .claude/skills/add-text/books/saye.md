@@ -71,3 +71,41 @@ npm run -s texts -- add <chapter.json> --set "撒野" --story --help-reading --g
 (`--new-set "撒野"` for the first chapter only.) Words off the HSK lists need
 a `vocab` entry, or `add` refuses: add them to the notation file's `VOCAB:`
 lines.
+
+## Pictures: the style
+
+Chosen with the learner (9 December 2026): **a cinematic gouache**, like
+stills from a quiet art-house film. Not anime or manga, and nothing like the
+official 撒野 art or the donghua.
+
+- **Palette:** cold and muted (grey-blue snow, concrete, dusk, dirty white),
+  with **one warm spot** a picture: the light of Gu Fei's shop, the barbecue
+  fire, a street lamp, an orange jacket. The warmth grows as the book goes
+  on: almost none in the first chapters, more and more towards the end.
+- **Texture:** visible brush strokes and paper grain, soft edges, matte, no
+  gloss, no hard digital outlines.
+- **Framing:** a film's. Mostly wide shots, small figures in a big winter
+  town; close-ups only at the turns. A low sun, fog, steam from breath.
+- **Places:** a northern steel-mill town: five-storey blocks, tangled wires,
+  little shops with plastic door curtains, an old school with wooden floors,
+  a frozen lake, a railway station.
+- **The people, the same in every picture:**
+  - 蒋丞: 17, slim, black down jacket, knit cap, tired, slightly drooping
+    eyes, a face mask pulled down to the chin;
+  - 顾飞: 17, tall, long straight legs, a very short buzz cut with music
+    notes shaved on the sides (a bass clef on one, a rest on the other), a
+    grey sweater, a black motorbike;
+  - 顾淼: about 10, shaved head, a green knit hat with little pink flowers, a
+    blue boy's jacket, big dark eyes, always with her skateboard;
+  - 李保国: in his fifties, a fur hat with ear flaps, stained fingers, a
+    cigarette.
+
+Fooocus (Juggernaut XL), style block to put after the scene:
+
+> cinematic gouache painting, film still, muted cold palette of grey-blue
+> and dirty white, one warm orange light source, visible brush strokes,
+> paper texture, soft edges, matte, quiet melancholy, northern Chinese
+> industrial town in winter, wide shot, atmospheric fog
+
+Negative: `anime, manga, cel shading, glossy, 3d render, photo, hard
+outlines, oversaturated, text, watermark`.
