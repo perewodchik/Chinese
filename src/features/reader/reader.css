@@ -4002,13 +4002,6 @@ a.rd-more-row {
   color: var(--ink-2);
 }
 
-.rd-help-note {
-  margin: 4px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-
 /* ----------------------------------------------------------------------------
    Drawing on the page with the Pencil (docs/frank-reading.md): a layer over
    each paragraph, in its own coordinates. Out of drawing every tap goes
@@ -4072,16 +4065,20 @@ a.rd-more-row {
   mix-blend-mode: screen;
 }
 
+/* The tools hang under the bar as a menu does, over the text: opening them moves nothing. */
 .rd-ink-tools {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: var(--gutter, 20px);
+  z-index: 10;
   display: flex;
-  flex-wrap: wrap;
-  max-width: 100%;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 6px 0;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  gap: 6px;
+  max-width: calc(100% - 2 * var(--gutter, 20px));
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
   font-family: var(--sans);
 }
 

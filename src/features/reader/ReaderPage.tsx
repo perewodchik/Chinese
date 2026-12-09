@@ -341,7 +341,7 @@ function Reader({ set, list, mode, page: asked, part: askedPart, version }: Read
     target: settings.targetHsk,
     // Dialogue as a comic is no longer offered: a dialogue reads as any text.
     comic: false,
-    pictures: help ? 'off' : pictures,
+    pictures,
     glosses: false,
     help,
     skip: set?.skip,

@@ -5,7 +5,7 @@ import { alignPinyin, charLevels as countLevels, paragraphs, stepsAbove, wordBan
 import { segment, writerHints } from '../../domain/segment';
 import { itemForToken } from '../../domain/words';
 import { pictureAbove } from '../../domain/pictures';
-import { helpedCount, helpedPassages } from '../../domain/helpReading';
+import { helpedPassages } from '../../domain/helpReading';
 import { InkLayer, type InkSetup } from './Ink';
 import { hskLabel, isHanzi, type GeneratedText } from '../../domain/text';
 import { useOpenItem } from '../../navigation/itemDrawer';
@@ -339,11 +339,6 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
         </div>
         {head.en && head.en !== head.zh && <p className="rd-subtitle">{head.en}</p>}
         {partNote}
-        {helped && (
-          <p className="rd-help-note">
-            {helpedCount(helped)} {helpedCount(helped) === 1 ? 'word' : 'words'} explained. Hold a sentence for its translation.
-          </p>
-        )}
       </header>
 
       {story && (
@@ -372,6 +367,8 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
         ) : helped ? (
           helped.map((hp, n) => (
             <div key={n} className="rd-pair">
+              {/* The paragraph's picture over both of its passages, always large: there is no margin beside them. */}
+              {pictureOf(n) && <ParagraphPicture picture={pictureOf(n)!} size="large" marks={marks[n]} onMark={onPoint} retold={retold} />}
               {/* The paragraph with help: each unknown word with its pinyin over it and its
                   meaning here after it, read straight through. */}
               {hp.helped && (
