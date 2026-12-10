@@ -97,6 +97,16 @@ export type GlossMode = 'on' | 'off';
 const GLOSS_MODES: GlossMode[] = ['on', 'off'];
 export const useGlossMode = () => useStoredChoice<GlossMode>('hanzi.reader.newWordGlosses', GLOSS_MODES, 'off');
 
+/**
+ * A book read with help (docs/frank-reading.md) is read so unless this
+ * device has been set to Plain in Aa, for a second reading without it. Kept
+ * on the device, as the other ways of showing a text are.
+ */
+export type HelpMode = 'on' | 'off';
+export const HELP_MODES: HelpMode[] = ['on', 'off'];
+export const HELP_LABEL: Record<HelpMode, string> = { on: 'With help', off: 'Plain' };
+export const useHelpMode = () => useStoredChoice<HelpMode>('hanzi.reader.help', HELP_MODES, 'on');
+
 
 /**
  * The type of the Chinese (Aa › Type): the brush 楷 the app is set in, a
@@ -134,3 +144,12 @@ export type TurnMode = 'scroll' | 'pages';
 export const TURN_MODES: TurnMode[] = ['scroll', 'pages'];
 export const TURN_LABEL: Record<TurnMode, string> = { scroll: 'Scroll', pages: 'Pages' };
 export const useTurnMode = () => useStoredChoice<TurnMode>('hanzi.reader.turn', TURN_MODES, 'scroll');
+
+/**
+ * While the narrator reads: the sentence being read lit and kept in sight
+ * (On), or the page left alone where it is (Off), for reading ahead or
+ * staying on a line while the voice goes on.
+ */
+export type FollowMode = 'on' | 'off';
+export const FOLLOW_MODES: FollowMode[] = ['on', 'off'];
+export const useFollowReading = () => useStoredChoice<FollowMode>('hanzi.reader.follow', FOLLOW_MODES, 'on');

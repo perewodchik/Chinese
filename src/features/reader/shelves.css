@@ -601,32 +601,8 @@
   line-height: 1.25;
 }
 
-.continue-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.continue-bar > i {
-  position: relative;
-  flex: 1;
-  max-width: 200px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.continue-bar > i::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--f);
-  background: var(--accent);
+.continue-mins {
+  margin-top: 6px;
 }
 
 .continue-go {
@@ -1208,41 +1184,6 @@
   color: var(--ink);
 }
 
-/* A book with a companion: its guide under the cover, and Relive on each chapter read. */
-.shelf-guide {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  margin: 4px 0 14px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  background: var(--card-2);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.shelf-guide .grow {
-  display: grid;
-  min-width: 0;
-}
-
-.shelf-guide svg {
-  color: var(--ink-3);
-  flex: none;
-}
-
-.shelf-texts li:has(> .shelf-relive) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px;
-}
-
-.shelf-relive {
-  min-height: 36px;
-}
-
 /* ------------------------------------------------ the book page, plainer */
 /* The one thing to do here: go on reading. Under the book's head, not at the page's foot. */
 .book-go {
@@ -1318,15 +1259,9 @@
   border-top: 0;
 }
 
-.book-row > .shelf-relive {
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin: -6px 0 8px 2.4em;
-}
-
 .book-row-main {
   display: grid;
-  grid-template-columns: 1.8em minmax(0, 1fr) auto;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   min-height: 56px;
@@ -1343,6 +1278,16 @@
   font-size: 19px;
   color: var(--ink-3);
   text-align: center;
+  white-space: nowrap;
+}
+
+/* 二十一 and on keep to one line in the number's column. */
+.book-row-n[data-len='3'] {
+  font-size: 14px;
+}
+
+.book-row-n[data-len='4'] {
+  font-size: 11px;
 }
 
 .book-row[data-state='now'] .book-row-n {
@@ -1354,6 +1299,113 @@
   align-items: baseline;
   gap: 10px;
   min-width: 0;
+}
+
+.book-row-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.book-row-title-tree {
+  display: grid;
+  gap: 2px;
+}
+
+.book-row-total {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Split chapters (>450 hanzi): a light hairline tree under the main chapter row. */
+.book-subrows {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0 0 10px 1.25em;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--line);
+  display: grid;
+}
+
+.book-subrow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+
+.book-subrow::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: var(--line);
+}
+
+.book-subrow-main {
+  display: grid;
+  grid-template-columns: 2.3em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.book-subrow-n {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.book-subrow[data-state='now'] .book-subrow-n {
+  color: var(--accent);
+}
+
+.book-subrow-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.book-subrow-preview {
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.book-subrow[data-state='done'] .book-subrow-preview {
+  color: var(--ink-2);
+}
+
+.book-subrow-title small {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.book-subrow-write {
+  font-size: 17px;
+  color: var(--ink-3);
+}
+
+.book-subrow-write:hover {
+  color: var(--accent);
 }
 
 .book-row-title b {
@@ -1402,6 +1454,25 @@
 .book-row-state .now {
   color: var(--accent);
   font-weight: 500;
+}
+
+/* A row's ⋯: mark it read or not read, write it out. */
+.book-row-more {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.book-row-more:hover,
+.book-row-more[aria-expanded='true'] {
+  background: var(--card-2);
+  color: var(--ink);
 }
 
 .book-row-write {
@@ -1504,4 +1575,34 @@
 .book-notes .book-row-title .book-note {
   font: 400 15px/1.5 var(--read);
   color: var(--ink-2);
+}
+
+/* A word's ⋯ on the book's list: narrower than a chapter's, beside the level and the list button. */
+.shelf-word-more {
+  width: 32px;
+  height: 40px;
+}
+
+/* Three controls on a phone's row: the word's column and the gaps give way to its meaning. */
+@media (max-width: 480px) {
+  .bk-group .shelf-word {
+    gap: 8px;
+  }
+
+  .bk-group .shelf-word-main {
+    gap: 10px;
+  }
+
+  .bk-group .shelf-word-zh {
+    width: 72px;
+    font-size: 20px;
+  }
+}
+
+/* The word open in the drawer or the panel beside the page: marked with the highlighter, as in a text. */
+.bk-group .shelf-word[data-open] {
+  margin: 0 -10px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: var(--hl);
 }

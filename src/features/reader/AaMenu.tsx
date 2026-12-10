@@ -21,6 +21,10 @@ import {
   TRANSLATION_MODES,
   TURN_LABEL,
   TURN_MODES,
+  HELP_LABEL,
+  HELP_MODES,
+  type HelpMode,
+  type FollowMode,
   type TurnMode,
   type HanFont,
   type LineSpacing,
@@ -51,6 +55,10 @@ export interface AaChoices {
   setWidth: (m: TextWidth) => void;
   turn: TurnMode;
   setTurn: (m: TurnMode) => void;
+  follow: FollowMode;
+  setFollow: (m: FollowMode) => void;
+  /** a book read with help: whether this device reads it so (docs/frank-reading.md) */
+  help?: { mode: HelpMode; set: (m: HelpMode) => void };
 }
 
 /**
@@ -141,18 +149,39 @@ export function AaMenu({ hasPictures, ...c }: AaChoices & { hasPictures: boolean
 
           <section className="rd-aa-sec" aria-label="Help on the page">
             <h3>Help on the page</h3>
-            <Row label="Pinyin" hint="New: only over the words you do not know yet.">
-              <Seg value={c.pinyin} options={PINYIN_MODES} label={(v) => PINYIN_LABEL[v]} onPick={c.setPinyin} name="Pinyin" />
-            </Row>
-            <Row label="Translation" hint="When it is off, hold a sentence for its English.">
-              <Seg value={c.translation} options={TRANSLATION_MODES} label={(v) => TRANSLATION_LABEL[v]} onPick={c.setTranslation} name="Translation" />
-            </Row>
+            {c.help && (
+              <Row label="Help" hint="With help: each paragraph first with its new words explained, then plain.">
+                <Seg value={c.help.mode} options={HELP_MODES} label={(v) => HELP_LABEL[v]} onPick={c.help.set} name="Help" />
+              </Row>
+            )}
+            {/* Read with help, the help is the book's own: pinyin, the English and underlining do nothing then. */}
+            {c.help?.mode !== 'on' && (
+              <>
+                <Row label="Pinyin" hint="New: only over the words you do not know yet.">
+                  <Seg value={c.pinyin} options={PINYIN_MODES} label={(v) => PINYIN_LABEL[v]} onPick={c.setPinyin} name="Pinyin" />
+                </Row>
+                <Row label="Translation" hint="When it is off, hold a sentence for its English.">
+                  <Seg value={c.translation} options={TRANSLATION_MODES} label={(v) => TRANSLATION_LABEL[v]} onPick={c.setTranslation} name="Translation" />
+                </Row>
+                <label className="rd-aa-row">
+                  <span>
+                    Underline new words
+                    <small>In red, where your answers say you do not know them yet.</small>
+                  </span>
+                  <input type="checkbox" checked={settings.markUnknown} onChange={(e) => setSettings({ markUnknown: e.target.checked })} />
+                </label>
+              </>
+            )}
+          </section>
+
+          <section className="rd-aa-sec" aria-label="Listening">
+            <h3>Listening</h3>
             <label className="rd-aa-row">
               <span>
-                Underline new words
-                <small>In red, where your answers say you do not know them yet.</small>
+                Follow the reading
+                <small>Light up the sentence being read and scroll to keep it in sight. Off: the page stays where you leave it.</small>
               </span>
-              <input type="checkbox" checked={settings.markUnknown} onChange={(e) => setSettings({ markUnknown: e.target.checked })} />
+              <input type="checkbox" checked={c.follow === 'on'} onChange={(e) => c.setFollow(e.target.checked ? 'on' : 'off')} />
             </label>
           </section>
 

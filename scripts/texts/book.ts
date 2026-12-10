@@ -17,6 +17,8 @@
  *   npm run texts -- add <reply.json> --new-set <name> …
  *       a session by that name is reused when there is one, so nothing is made twice
  *   --adapted: the passages are Claude's simpler retelling of the book's, not the book's own
+ *   --help-reading: a book read Ilya Frank's way (docs/frank-reading.md): every line
+ *       carries its help pieces, checked, and the session is marked to be read so
  *   --story: a story Claude wrote for the learner (/story), its chapters in order, each
  *       counting what the one before taught as met; --preface: the first passage is its
  *       preface of names and key words; --learn: the chapters' new words onto the shelf's list
@@ -73,6 +75,7 @@ import type { CharacterEntry, Library, SyllabusWord } from '../../src/data/types
 import { asLine, parseResponse, toText, type DraftText } from '../../src/domain/parse';
 import { newTextSchema } from '../../shared/text';
 import { alignPinyin } from '../../src/domain/reading';
+import { helpProblem } from '../../src/domain/helpReading';
 import { segment, writerHints } from '../../src/domain/segment';
 import { taughtAlready } from '../../src/domain/teach';
 import {
@@ -419,6 +422,8 @@ export interface BookOptions extends PassageOptions {
   newSet?: string;
   /** the chapters' new words onto the shelf's own list, which Cards ask from */
   learn?: boolean;
+  /** a book read with help: every line's help checked, and the session marked so */
+  helpReading?: boolean;
   now: number;
   id: () => string;
 }
@@ -480,6 +485,11 @@ export function addBookTexts(doc: Doc, reply: string, o: BookOptions): BookResul
     // the limits stops here, with its title, rather than in a learner's reader or at publishing.
     const shape = newTextSchema.safeParse(m.text);
     if (!shape.success) throw new Error(`“${m.text.titleZh || m.text.title}” is not a text the site takes: ${shape.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
+    // A book read with help needs every line's help, joined up and short (docs/frank-reading.md).
+    if (o.helpReading) {
+      const bad = m.text.lines.map((l, i) => [i, l.help ? helpProblem(l) : 'it has no help'] as const).find(([, p]) => p);
+      if (bad) throw new Error(`“${m.text.titleZh || m.text.title}”, line ${bad[0] + 1}: ${bad[1]}.`);
+    }
     if (shelved.has(shelfKey(m.text))) {
       skipped.push(m.text.titleZh);
       continue;
@@ -500,9 +510,11 @@ export function addBookTexts(doc: Doc, reply: string, o: BookOptions): BookResul
 
   const fresh = added.map((a) => a.text);
   const made = target.made && fresh.length > 0;
+  // --help-reading: the book is read Frank's way from now on.
+  const book = o.helpReading && fresh.length ? { ...target.set, reading: 'help' as const } : target.set;
   const document: Doc = {
     ...doc,
-    sets: made ? [target.set, ...sets] : sets,
+    sets: made ? [book, ...sets] : sets.map((s) => (s.id === book.id ? book : s)),
     texts: [...fresh].reverse().concat(texts),
   };
   const learn = o.learn ? toLearn(added.filter((a) => !a.preface).map((a) => a.text)) : [];
@@ -720,6 +732,7 @@ const USAGE = `
   npm run texts -- remove-set <id or name> [--force] [--dry-run]
   npm run texts -- put <text id> <picture for ¶1> <picture for ¶2> …
   npm run texts -- first <text id>    the text first in its session (a preface added after the chapters)
+  npm run texts -- remove <text id> …    texts off the shelf and out of their sessions (a chapter to be written again)
   npm run texts -- record [--voice wang] [--set <id or name>]    on the Mac: the texts, read aloud for the site
 `;
 
@@ -766,6 +779,7 @@ async function main(argv: string[]) {
       story: { type: 'boolean', default: false },
       preface: { type: 'boolean', default: false },
       learn: { type: 'boolean', default: false },
+      'help-reading': { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
       force: { type: 'boolean', default: false },
       voice: { type: 'string' },
@@ -895,6 +909,35 @@ async function main(argv: string[]) {
       await account.close();
     }
   }
+  if (command === 'remove') {
+    // Texts taken off the shelf, as the app's Delete does, and out of their sessions' order:
+    // how a chapter written again replaces the one on the account.
+    if (!positionals.length) throw new Error(`Which texts?
+${USAGE}`);
+    const account = await openAccount();
+    try {
+      for (let attempt = 1; ; attempt++) {
+        const { revision, document } = await account.read();
+        if (!isDoc(document)) throw new Error(`${account.where} has never saved anything.`);
+        const { texts, sets } = shelfOf(document);
+        const gone = new Set(positionals);
+        const missing = positionals.filter((id) => !texts.some((t) => t.id === id));
+        if (missing.length) throw new Error(`No text ${missing.join(', ')} on ${account.where}.`);
+        const next = {
+          ...document,
+          texts: texts.filter((t) => !gone.has(t.id)),
+          sets: sets.map((x) => (x.order ? { ...x, order: x.order.filter((id) => !gone.has(id)) } : x)),
+        };
+        if (values['dry-run'] || (await account.write(revision, next))) {
+          for (const id of positionals) console.log(`  ${texts.find((t) => t.id === id)!.titleZh} — off the shelf${values['dry-run'] ? ' (dry run)' : ''}`);
+          return;
+        }
+        if (attempt === 3) throw new Error('The workspace kept changing under this save. Try again in a minute.');
+      }
+    } finally {
+      await account.close();
+    }
+  }
   if (command === 'first') {
     // A session's texts read in the order its `order` gives, then by when they were added: a
     // preface written after the chapters goes in last, and this puts it in front.
@@ -1009,6 +1052,7 @@ async function main(argv: string[]) {
         set: values.set,
         newSet: values['new-set'],
         learn: values.learn,
+        helpReading: values['help-reading'],
         ...passage,
         now: Date.now(),
         id: newId,

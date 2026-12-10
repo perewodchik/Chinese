@@ -2,7 +2,7 @@ import type { Explanation } from '../domain/explainText';
 import { recordGame, type FinishedGame } from '../domain/play';
 import { dayKey, logDay, type DayLog } from '../domain/activity';
 import type { Collection, CollectionWord, PrintScope } from '../domain/collection';
-import type { ItemId } from '../domain/ids';
+import { idValue, type ItemId } from '../domain/ids';
 import { snapshotOf } from '../domain/stats';
 import {
   grade,
@@ -96,7 +96,8 @@ export type Action =
   | { type: 'sheet/discard'; id: string }
   | { type: 'text/add'; texts: GeneratedText[]; newSet: TextSet | null }
   | { type: 'text/delete'; id: string }
-  | { type: 'text/setRead'; id: string; read: boolean }
+  /** read, or not read: unread takes the parts' paragraphs read with it, or only `paras` when given (one part of a chapter) */
+  | { type: 'text/setRead'; id: string; read: boolean; paras?: number[] }
   | { type: 'text/markRead'; id: string; at: number }
   | { type: 'set/rename'; id: string; name: string }
   | { type: 'set/shelf'; id: string; shelf: string | null }
@@ -129,6 +130,7 @@ export type Action =
   | { type: 'text/edit'; id: string; patch: Pick<GeneratedText, 'lines' | 'title' | 'titleZh'>; at: number }
   /** items chosen to learn from a shelf, or taken off its list */
   | { type: 'set/study'; id: string; items: ItemId[]; add: boolean }
+  | { type: 'set/skip'; id: string; words: string[]; skip: boolean }
   /** a video onto the shelf; one already there takes whatever the new copy has more of */
   | { type: 'video/add'; video: Video }
   | { type: 'video/patch'; id: string; patch: VideoPatch; at: number }
@@ -345,7 +347,14 @@ export function reduce(state: AppState, action: Action): AppState {
     case 'text/setRead':
       return {
         ...state,
-        texts: state.texts.map((t) => (t.id === action.id ? { ...t, read: action.read } : t)),
+        texts: state.texts.map((t) => {
+          if (t.id !== action.id) return t;
+          if (action.read || !t.study?.parasRead) return { ...t, read: action.read };
+          const drop = action.paras ? new Set(action.paras) : null;
+          const left = drop ? t.study.parasRead.filter((p) => !drop.has(p)) : [];
+          const { parasRead: _gone, ...study } = t.study;
+          return { ...t, read: false, study: left.length ? { ...study, parasRead: left } : study };
+        }),
       };
 
     case 'text/markRead':
@@ -388,6 +397,21 @@ export function reduce(state: AppState, action: Action): AppState {
             ? [...had, ...action.items.filter((id) => !had.includes(id))]
             : had.filter((id) => !action.items.includes(id));
           return { ...s, study };
+        }),
+      };
+    }
+
+    case 'set/skip': {
+      if (!state.sets.some((s) => s.id === action.id)) return state;
+      return {
+        ...state,
+        sets: state.sets.map((s) => {
+          if (s.id !== action.id) return s;
+          const had = s.skip ?? [];
+          if (!action.skip) return { ...s, skip: had.filter((w) => !action.words.includes(w)) };
+          // Put aside, it is no word to learn here: it comes off the book's list too.
+          const skip = [...had, ...action.words.filter((w) => !had.includes(w))];
+          return { ...s, skip, ...(s.study ? { study: s.study.filter((id) => !action.words.includes(idValue(id))) } : {}) };
         }),
       };
     }
@@ -622,7 +646,8 @@ export function coalesce(last: Action, next: Action): Action | null {
     case 'collection/reorder':
       return last.type === 'collection/reorder' && last.id === next.id ? next : null;
     case 'text/setRead':
-      return last.type === 'text/setRead' && last.id === next.id ? next : null;
+      // Not when either names paragraphs: two parts marked not read are two changes.
+      return last.type === 'text/setRead' && last.id === next.id && !last.paras && !next.paras ? next : null;
     case 'video/patch':
       return last.type === 'video/patch' && last.id === next.id
         ? {

@@ -84,6 +84,83 @@
   color: var(--ink-3);
 }
 
+/* The chapter open now, which drops the book's chapters: its number in 楷体,
+   the book's name in pencil after it, and ▾. As wide as it needs, the book's
+   name ellipsised first on a narrow phone. */
+.rd-pick {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 44px;
+  margin-left: -6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rd-pick:hover,
+.rd-pick[aria-expanded='true'] {
+  background: var(--card-2);
+}
+
+.rd-pick b {
+  flex: none;
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.rd-pick b.hanzi {
+  font: 400 20px/1.2 var(--han);
+}
+
+.rd-pick span {
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rd-pick .icon {
+  flex: none;
+  color: var(--ink-3);
+  transition: transform 0.14s ease-out;
+}
+
+.rd-pick[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+/* Listen, in the bar: opens the player at the bottom and starts it; lit while it is open. */
+.rd-bar-listen {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.rd-bar-listen:hover {
+  background: var(--card-2);
+}
+
+.rd-bar-listen[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+
 .rd-versions {
   display: inline-flex;
   gap: 2px;
@@ -645,52 +722,83 @@
 }
 
 /* ----------------------------------------------------------------- the dock */
-/* The narrator, a slim row under the bar, pinned with it; on a wide page its
-   controls keep to the width of the text below. */
+/* The narrator's player: a card that floats up from the bottom edge over the
+   text while Listen has it open, the slider across its top and the controls
+   under it, under the thumb. Sticky to the foot of the page, so on a wide
+   screen it keeps to the page beside the rail and to the text's width. */
+.rd-dockbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 8;
+  margin-top: auto;
+  padding: 0 10px max(10px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.rd-dockbar[hidden] {
+  display: none;
+}
+
 .rd-dock {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 2px max(var(--gutter), calc((100% - 940px) / 2)) 4px;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 16px 8px;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: rise 0.14s ease-out;
 }
 
-.rd-dock-group {
-  display: grid;
-  gap: 4px;
+/* Night has no shadow to lift the card: a step lighter than the page does it. */
+:root[data-theme='dark'] .rd-dock {
+  background: var(--card-2);
 }
 
-.rd-dock .seg {
-  flex-wrap: nowrap;
-}
-
-.rd-dock .seg button,
-.rd-dock .seg.sm button {
-  min-height: 36px;
-  min-width: 40px;
-  padding: 0 10px;
-}
-
-/* The narrator's reading in the bottom bar: the sentence before, play, the
-   next, whose voice or which sentence and how far, a slider, the speed. */
+/* The slider with its clock across the top; the speed, the sentence before,
+   play, the next and ✕ in five equal cells under it, so nothing moves when a
+   label changes. */
 .rd-dock-play {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-areas:
+    'track track track track track'
+    'rate prev play next close';
   align-items: center;
-  gap: 4px;
+  justify-items: center;
+  row-gap: 6px;
 }
 
 .rd-dock-play > .rd-dock-track {
-  margin: 0 8px 0 6px;
+  grid-area: track;
+  width: 100%;
+}
+
+.rd-dock-rate {
+  grid-area: rate;
+}
+
+.rd-dock-prev {
+  grid-area: prev;
+}
+
+.rd-dock-playbtn {
+  grid-area: play;
+}
+
+.rd-dock-next {
+  grid-area: next;
+}
+
+.rd-dock-close {
+  grid-area: close;
 }
 
 .rd-dock-playbtn {
   flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
   border: 0;
   background: var(--accent);
   color: var(--on-accent);
@@ -720,9 +828,14 @@
 
 .rd-dock-time {
   flex: none;
-  font-size: 11.5px;
+  width: 3em;
+  font-size: 12.5px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+}
+
+.rd-dock-time:last-child {
+  text-align: right;
 }
 
 .rd-dock-bar {
@@ -742,7 +855,7 @@
 .rd-dock-range {
   --fill: 0%;
   width: 100%;
-  height: 20px;
+  height: 32px;
   margin: 0;
   -webkit-appearance: none;
   appearance: none;
@@ -752,13 +865,13 @@
 .rd-dock-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill) 100% no-repeat, var(--line);
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill) 100% no-repeat, var(--line-2);
 }
 
 .rd-dock-range::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill) 100% no-repeat, var(--line);
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill) 100% no-repeat, var(--line-2);
 }
 
 .rd-dock-range::-webkit-slider-thumb {
@@ -767,16 +880,16 @@
   height: 18px;
   margin-top: -7px;
   border-radius: 50%;
-  background: var(--card);
-  border: 2px solid var(--accent);
+  background: var(--accent);
+  border: 0;
 }
 
 .rd-dock-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--card);
-  border: 2px solid var(--accent);
+  background: var(--accent);
+  border: 0;
 }
 
 .rd-aa {
@@ -1928,30 +2041,57 @@ label.rd-aa-row {
   margin: 4px 0 16px;
 }
 
+/* Square corners: a picture in a book is printed, not a card. The picture lies over its
+   box (absolute, not a height of 100%): Safari gave a box sized by aspect-ratio alone the
+   image's own height, and the picture sat askew in it. A tap shows it whole. */
 .rd-pic-frame {
+  position: relative;
   display: block;
   width: min(560px, 100%);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--card-2);
   cursor: zoom-in;
 }
 
 .rd-pic-frame img,
-.rd-pic-large img {
+.rd-pic-zoom img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.rd-pic-large {
+/* Over a paragraph read with help the picture is the column's width, edge to edge with the text under it. */
+.rd-pair .rd-pic-frame {
   width: 100%;
-  border-radius: 14px;
+}
+
+.rd-pic-zoom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.rd-pic-large {
+  position: relative;
+  width: 100%;
   overflow: hidden;
   background: var(--card-2);
+}
+
+.rd-pic-large img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* in the line-by-line layout it sits between the lines, under the numbers' column */
@@ -1969,23 +2109,14 @@ label.rd-aa-row {
   }
 }
 
-/* Beside: small, at the top right of its paragraph, held to the lines' grid.
-   A line is 2.35em tall with the room for pinyin at its top and the
-   character's square in the 1em below that, from 0.67em down. The picture
-   starts level with the first line's characters and ends level with the last
-   line's beside it, and with its margins takes exactly that many whole lines,
-   so the text runs round it line for line and goes back to the full width on
-   the line after. Two lines on a phone, cropped square; three on a wider
-   screen, at 4:3. */
-/* On a phone the picture stands over its paragraph, the column's width and
-   short, so the text keeps the whole width: beside it, two characters a line
-   were left. From 700px it sits beside the paragraph, two lines and a half tall. */
+/* On a phone the picture stands over its paragraph at full column width,
+   keeping its own aspect ratio (4:3, 16:9, etc.) so nothing is cropped.
+   From 700px it sits beside the paragraph, two lines and a half tall,
+   still keeping its own aspect ratio. */
 .rd-pic[data-size='beside'] {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  max-height: 200px;
   margin: 0 0 0.6em;
   text-indent: 0;
 }
@@ -1996,10 +2127,8 @@ label.rd-aa-row {
     --lines: 2.6;
     float: right;
     width: auto;
-    max-height: none;
     /* Level with the top of the paragraph, as tall as its lines, a little short of the last. */
     height: calc(var(--lines) * var(--lh) - 0.5em);
-    aspect-ratio: 4 / 3;
     margin: 0 0 0 0.6em;
   }
 }
@@ -2007,7 +2136,6 @@ label.rd-aa-row {
 .rd-pic[data-size='beside'] .rd-pic-frame {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
 }
 
 /* a paragraph holds its picture, however short the paragraph */
@@ -2017,22 +2145,11 @@ label.rd-aa-row {
 }
 
 /* A comic's page photo: a spot over each bubble, caption and sound effect.
-   Drawn faintly in blue ink, since a tap there is something to do; a tap on
-   the rest of the photo still shows it larger. The spot's tap area reaches
-   past a small box, so a two-character sound effect is still a finger wide. */
+   Drawn faintly in blue ink, since a tap there is something to do.
+   The spot's tap area reaches past a small box, so a two-character sound
+   effect is still a finger wide. */
 .rd-pic-page {
   position: relative;
-  cursor: default;
-}
-
-.rd-pic-zoom {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
 }
 
 .rd-pic-spot {
@@ -2632,11 +2749,12 @@ a.rd-more-row {
   background: var(--card-2);
 }
 
-/* The book's chapters: a panel from the left, as a book's contents come
-   before its pages; the page stays in sight beside it. */
+/* The book's chapters, dropped from the chapter's name in the bar: across a
+   phone, under the name on a wider screen; the page dimmed below the bar,
+   the bar itself left as it is. */
 .rd-toc-scrim {
   position: fixed;
-  inset: 0;
+  inset: var(--toc-top, 56px) 0 0 0;
   z-index: 40;
   background: var(--scrim);
   animation: rd-toc-fade 0.14s ease-out;
@@ -2644,21 +2762,31 @@ a.rd-more-row {
 
 .rd-toc {
   position: absolute;
-  left: 0;
   top: 0;
-  bottom: 0;
-  /* A strip of the page stays in sight beside it on a phone: it is over the page, not instead of it. */
-  width: min(380px, calc(100% - 40px));
+  left: 0;
+  right: 0;
+  max-height: min(560px, calc(100dvh - var(--toc-top, 56px) - 60px));
   display: flex;
   flex-direction: column;
   background: var(--card);
+  border-radius: 0 0 24px 24px;
   box-shadow: var(--shadow);
-  animation: rd-toc-in 0.16s ease-out;
+  overflow: hidden;
+  animation: rd-toc-in 0.14s ease-out;
+}
+
+@media (min-width: 700px) {
+  .rd-toc {
+    left: var(--toc-left, 8px);
+    right: auto;
+    width: 420px;
+    border-radius: 0 0 20px 20px;
+  }
 }
 
 @keyframes rd-toc-in {
   from {
-    transform: translateX(-18px);
+    transform: translateY(-8px);
     opacity: 0.6;
   }
 }
@@ -2674,32 +2802,28 @@ a.rd-more-row {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--top-clear) + 22px) 14px 16px;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 10px 12px;
 }
 
 .rd-toc-head {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 8px 18px;
-}
-
-.rd-toc-head > span:last-child {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 10px 10px;
 }
 
 .rd-toc-head b {
   font-weight: 600;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .rd-toc-head b.hanzi {
-  font: 400 24px/1.3 var(--han);
+  font: 400 20px/1.3 var(--han);
 }
 
-.rd-toc-head small {
+.rd-toc-head span {
   font-size: 13px;
   color: var(--ink-3);
 }
@@ -2714,14 +2838,7 @@ a.rd-more-row {
 
 .rd-toc-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px;
-}
-
-/* A read chapter of a book with a companion: live it again, beside the row that opens it. */
-.rd-toc-relive {
-  min-height: 36px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .rd-toc-row {
@@ -2755,9 +2872,93 @@ a.rd-more-row {
   color: var(--ink-2);
 }
 
+/* 十二 and 二十一 stay on one line inside the circle, a size smaller for each character more. */
+.rd-toc-badge[data-len='2'] {
+  font-size: 15px;
+}
+
+.rd-toc-badge[data-len='3'] {
+  font-size: 11.5px;
+  letter-spacing: -0.5px;
+}
+
+.rd-toc-badge {
+  white-space: nowrap;
+}
+
 .rd-toc-row[aria-current='page'] .rd-toc-badge {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Derived chapter parts in the Contents panel: subtle hairline tree under the full chapter. */
+.rd-toc-sublist {
+  list-style: none;
+  margin: 0 0 6px 28px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+}
+
+.rd-toc-subrow {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  min-height: 46px;
+  padding: 4px 8px;
+  gap: 10px;
+}
+
+.rd-toc-subbadge {
+  width: 32px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: var(--card-2);
+  color: var(--ink-2);
+}
+
+.rd-toc-subbadge[data-read] {
+  color: var(--jade);
+}
+
+.rd-toc-subrow[aria-current='page'] .rd-toc-subbadge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rd-toc-preview {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Quiet context line under the chapter subtitle when reading a split part. */
+.rd-part-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.rd-part-note a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.rd-finish-part {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
 }
 
 .rd-toc-badge[data-read] {
@@ -2802,25 +3003,15 @@ a.rd-more-row {
   font-weight: 500;
 }
 
-.rd-toc-foot {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-}
-
 /* Either side of play: the sentence before, the next one. */
 .rd-dock-step {
   flex: none;
-  width: 34px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--ink-2);
+  color: var(--ink);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -2834,13 +3025,13 @@ a.rd-more-row {
 /* The narrator's speed: one fixed-width button, so 0.85× moves nothing. */
 .rd-dock-rate {
   flex: none;
-  width: 52px;
-  height: 32px;
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
+  width: 56px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
   background: transparent;
-  color: var(--ink);
-  font: 500 13px/1 var(--sans);
+  color: var(--ink-2);
+  font: 500 15px/1 var(--sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -2995,6 +3186,12 @@ a.rd-more-row {
   box-decoration-break: clone;
 }
 
+/* Held while the narrator reads it: a second stroke of the highlighter, so it
+   still shows on the lit line, as a tapped word there does. */
+.rd-zh .sent[data-held][data-reading] {
+  background-image: linear-gradient(var(--hl), var(--hl));
+}
+
 /* Its card: the English in the reading face, the pinyin in pencil, then the sound and Copy. */
 .rd-peek-sent {
   width: 380px;
@@ -3060,38 +3257,14 @@ a.rd-more-row {
   font-weight: 500;
 }
 
-/* The narrator only while it is wanted: the row is not there until Listen opens it. */
-.rd-dock[hidden] {
-  display: none;
-}
-
-/* It lies over the top of the page, under the bar, rather than pushing the
-   text down: opening it, or closing it, moves no line. */
-.rd-dock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-}
-
-/* The clock either side of the slider where there is room for it. */
-@media (max-width: 699px) {
-  .rd-dock-time {
-    display: none;
-  }
-}
-
 .rd-dock-close {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--ink-2);
+  color: var(--ink-3);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -3531,76 +3704,9 @@ a.rd-more-row {
   text-indent: 2em;
 }
 
-/* ------------------------------------------------------------- the foot */
-/* One row along the bottom edge: the chapters, back a chapter, how far down
-   this one, on a chapter. Sticky to the foot of the page rather than fixed to
-   the screen, so on a wide screen it keeps to the page beside the rail. */
-.rd-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 8;
-  display: grid;
-  grid-template-columns: 44px 44px 3.2em minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 4px;
-  padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-}
-
-.rd-foot-btn {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--ink-2);
-  cursor: pointer;
-}
-
-.rd-foot-btn:disabled {
-  color: var(--line-2);
-  cursor: default;
-}
-
-.rd-foot-pct {
-  font-size: 12.5px;
-  color: var(--ink-3);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.rd-foot-track {
-  position: relative;
-  height: 24px;
-  margin: 0 8px;
-  cursor: pointer;
-}
-
-.rd-foot-track::before,
-.rd-foot-track > i {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 10px;
-  height: 4px;
-  border-radius: 2px;
-}
-
-.rd-foot-track::before {
-  right: 0;
-  background: var(--line);
-}
-
-.rd-foot-track > i {
-  background: var(--accent);
-}
-
-/* A tapped word's card sits above the foot. */
-.rd[data-mode='single'] .rd-peek[data-place='strip'] {
-  bottom: calc(60px + env(safe-area-inset-bottom));
+/* A tapped word's or a held sentence's card sits on the player while it is up. */
+.rd[data-listening] .rd-peek[data-place='strip'] {
+  bottom: calc(var(--rd-dock-h, 0px) + 18px + env(safe-area-inset-bottom));
 }
 
 /* ------------------------------------------------------- the chapter's end */
@@ -3618,6 +3724,19 @@ a.rd-more-row {
 .rd-finish-row {
   display: grid;
   gap: 8px;
+}
+
+/* Read, said by the learner: blue ink to mark it, jade once it is. Full width, so the label can change without anything moving. */
+.btn.rd-mark {
+  width: 100%;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.btn.rd-mark[aria-pressed='true'],
+.btn.rd-mark[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--jade-soft);
+  color: var(--jade);
 }
 
 .rd-finish-btn {
@@ -3646,20 +3765,58 @@ a.rd-more-row {
   color: var(--ink-3);
 }
 
+/* The page's one primary button, last on it: on to the next part or chapter. */
+.rd-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  margin-top: 20px;
+  padding: 10px 16px 10px 20px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.rd-next-label {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.rd-next-label > span {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.rd-next-label > b {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rd-next-label > b.hanzi {
+  font: 400 22px/1.3 var(--han);
+}
+
+.rd-next .icon {
+  flex: none;
+}
+
 .rd-sheet-body .rd-part {
   padding-top: 0;
   border-top: 0;
 }
 
-/* The foot keeps to the bottom of the screen even under a short chapter. */
+/* The player keeps to the bottom of the screen even under a short chapter. */
 .rd[data-mode='single'] {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-}
-
-.rd[data-mode='single'] > .rd-foot {
-  margin-top: auto;
 }
 
 /* ------------------------------------------------------------ pages */
@@ -3667,9 +3824,23 @@ a.rd-more-row {
    box and as tall as the room between the bar and the foot, moved through
    sideways. The end of the chapter is its last page. */
 .rd[data-turn='pages'] {
+  position: relative;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Over the bottom of the pages; while it is up the pages end above it, so no
+   line is hidden under it (they are laid out again once, as it opens). */
+.rd[data-turn='pages'] > .rd-dockbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.rd[data-turn='pages'][data-listening] .rd-text {
+  padding-bottom: calc(var(--rd-dock-h, 0px) + 18px + env(safe-area-inset-bottom));
 }
 
 .rd[data-turn='pages'] .rd-text {
@@ -3704,8 +3875,7 @@ a.rd-more-row {
 }
 
 /* ----------------------------------------------- only the text on the screen */
-.rd-pin,
-.rd-foot {
+.rd-pin {
   transition:
     transform 0.16s ease-out,
     opacity 0.16s ease-out;
@@ -3717,15 +3887,8 @@ a.rd-more-row {
   pointer-events: none;
 }
 
-.rd[data-calm] .rd-foot {
-  transform: translateY(100%);
-  opacity: 0;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rd-pin,
-  .rd-foot {
+  .rd-pin {
     transition: none;
   }
 }
@@ -3774,4 +3937,229 @@ a.rd-more-row {
 
 .rd-peek-note textarea {
   box-sizing: border-box;
+}
+
+.rd-aside {
+  margin: 10px 0 0;
+}
+
+/* ----------------------------------------------------------------------------
+   Read with help, Ilya Frank's way (docs/frank-reading.md): each paragraph
+   first with help, on the page, then plain on a well, as a book's. The help
+   is a crib: a little smaller, the unknown word's pinyin over it and its
+   meaning after it, small and in pencil, read straight through.
+---------------------------------------------------------------------------- */
+.rd-pair {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 20px;
+}
+
+/* Nothing in a book read with help may push the page sideways: on an iPad Safari scrolls
+   or zooms the whole page for a pixel that sticks out. */
+.rd-text:has(.rd-zh[data-help]) {
+  /* The text's own box, gutters and all, so the pinyin over a line's first or last word still shows. */
+  overflow-x: clip;
+}
+
+.rd-help {
+  margin: 0 0 8px;
+  font-size: 0.86em;
+  /* Just room for a row of pinyin over the helped words; nothing else needs it. */
+  line-height: 1.85;
+  text-indent: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A word keeps its first bracket; a long meaning may still wrap, so nothing runs past the column. */
+.rd-hw-en {
+  white-space: normal;
+}
+
+/* The pinyin hangs over the word without widening it: the characters keep their spacing. An
+   inline-block (not the inline every other word is, `.rd-zh .w`): Safari places an absolute
+   child of an inline box from where the line starts, and the pinyin flew off the page. */
+.rd-zh .rd-hw-zh {
+  position: relative;
+  display: inline-block;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rd-hw-py {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font: 500 calc(11px * var(--reader-scale, 1)) / 1 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--py);
+  pointer-events: none;
+}
+
+.rd-hw-en {
+  font: 400 calc(13px * var(--reader-scale, 1)) / 1 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.rd-zh[data-help] .rd-plain {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-radius: 14px;
+  background: var(--card-2);
+  line-height: 1.55;
+}
+
+/* A held sentence's card in a book read with help: word for word, then as English says it. */
+.rd-peek-two {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.rd-peek-two dt {
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--ink-3);
+}
+
+.rd-peek-two dd {
+  margin: 0;
+}
+
+.rd-peek-lit {
+  font-family: var(--read);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ----------------------------------------------------------------------------
+   Drawing on the page with the Pencil (docs/frank-reading.md): one layer over
+   the whole passage, title, pictures and margins included. Out of drawing
+   every tap goes through it to the words.
+---------------------------------------------------------------------------- */
+.rd-passage {
+  position: relative;
+}
+
+.rd-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rd-ink[data-drawing] {
+  pointer-events: auto;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rd-ink[data-drawing='eraser'] {
+  cursor: cell;
+}
+
+.rd-ink polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rd-ink-pencil {
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+}
+
+.rd-ink-pen {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.rd-ink-marker {
+  stroke: var(--hl);
+  stroke-width: 16;
+  stroke-linecap: butt;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] .rd-ink-marker {
+  mix-blend-mode: screen;
+}
+
+/* The tools hang under the bar as a menu does, over the text: opening them moves nothing. */
+.rd-ink-tools {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: var(--gutter, 20px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 2 * var(--gutter, 20px));
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.rd-ink-tools .rd-ink-tool {
+  min-width: 44px;
+}
+
+.rd-ink-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.rd-ink-swatch[data-tool='pencil'] {
+  background: var(--ink-3);
+}
+
+.rd-ink-swatch[data-tool='pen'] {
+  background: var(--accent);
+}
+
+.rd-ink-swatch[data-tool='marker'] {
+  background: var(--hl);
+}
+
+.rd-ink-swatch[data-tool='eraser'] {
+  border: 1.5px solid var(--ink-3);
+}
+
+.rd-ink-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* Only where there is room to write: an iPad, either way up. */
+.rd-bar-ink {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .rd-bar-ink {
+    display: inline-flex;
+  }
 }

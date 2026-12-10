@@ -189,7 +189,7 @@ export function addTexts(
 
 export const deleteText = (id: string) => dispatch({ type: 'text/delete', id });
 
-export const setTextRead = (id: string, read: boolean) => dispatch({ type: 'text/setRead', id, read });
+export const setTextRead = (id: string, read: boolean, paras?: number[]) => dispatch({ type: 'text/setRead', id, read, ...(paras ? { paras } : {}) });
 
 /**
  * Another time through the same passage.
@@ -211,6 +211,9 @@ export const editText = (id: string, patch: Pick<GeneratedText, 'lines' | 'title
 /** Items chosen to learn from a shelf's texts, or taken off its list. */
 export const setShelfStudy = (setId: string, items: ItemId[], add: boolean) =>
   dispatch({ type: 'set/study', id: setId, items, add });
+
+/** Words put aside in a book (names and the like, nothing to learn), or taken back. */
+export const setShelfSkip = (setId: string, words: string[], skip: boolean) => dispatch({ type: 'set/skip', id: setId, words, skip });
 
 /**
  * A story with choices read through to one of its endings: the ending is

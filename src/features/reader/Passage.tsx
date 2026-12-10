@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Library } from '../../data/types';
 import { charId, type ItemId } from '../../domain/ids';
 import { alignPinyin, charLevels as countLevels, paragraphs, stepsAbove, wordBands, type Token } from '../../domain/reading';
 import { segment, writerHints } from '../../domain/segment';
 import { itemForToken } from '../../domain/words';
 import { pictureAbove } from '../../domain/pictures';
+import { helpedPassages } from '../../domain/helpReading';
+import { InkLayer, type InkSetup } from './Ink';
 import { hskLabel, isHanzi, type GeneratedText } from '../../domain/text';
 import { useOpenItem } from '../../navigation/itemDrawer';
 import { useLevelOf, useWordLevel } from '../shared/levels';
@@ -35,6 +37,16 @@ export interface ReaderView {
   pictures: PictureMode;
   /** each paragraph's new words with their pinyin and meaning, in the margin or under it */
   glosses: boolean;
+  /**
+   * Read with help, Frank's way (docs/frank-reading.md): each paragraph first
+   * with the unknown words glossed in the line, then plain. Only for a text
+   * whose lines carry help.
+   */
+  help?: boolean;
+  /** the book's words put aside: never helped */
+  skip?: readonly string[];
+  /** drawing with the Pencil on a wide page: the layer over each paragraph */
+  ink?: InkSetup;
 }
 
 /** A word's pinyin and its first sense: the text's own list first, then the syllabus, the writer's notes, the character. */
@@ -104,6 +116,8 @@ interface PassageProps {
   heading?: ReactNode;
   /** the head as a book prints it: 第三章, the name, its English (`chapterHead`) */
   head: { kicker: string | null; zh: string; en: string };
+  /** quiet context line under the subtitle when reading one part of a split chapter */
+  partNote?: ReactNode;
   /** beside the title, to its right: Listen */
   titleAction?: ReactNode;
   /** a word tapped, for its card; without it a tap opens the word drawer */
@@ -121,7 +135,7 @@ interface PassageProps {
  * and off never moves a line. Punctuation stays with the word before it: a
  * line never begins with a comma.
  */
-export function Passage({ text, view, reading, flash, revealed, onReveal, onHold, held, onPoint, retold, heading, head, titleAction, onWord, peekKey }: PassageProps) {
+export function Passage({ text, view, reading, flash, revealed, onReveal, onHold, held, onPoint, retold, heading, head, partNote, titleAction, onWord, peekKey }: PassageProps) {
   const lib = useLibrary();
   const openItem = useOpenItem();
 
@@ -204,6 +218,36 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
     );
   }, [paras, tokens, levelOfWord, lib, text]);
   const hold = useHold((i, el) => (onHold ? onHold(i, el) : onReveal(i)));
+
+  // Read with help: what this reader knows is taken once, when the chapter opens, so marking a
+  // word Known while reading does not pull its gloss out from under the eye (docs/frank-reading.md).
+  const knownAtOpen = useRef<{ id: string; knows: (w: string) => boolean } | null>(null);
+  if (view.help && knownAtOpen.current?.id !== text.id) knownAtOpen.current = { id: text.id, knows: ((lv) => (w: string) => lv(w) >= 2)(levelOfWord) };
+  const skipKey = (view.skip ?? []).join('|');
+  const helped = useMemo(
+    () => (view.help && knownAtOpen.current ? helpedPassages(text, { knows: knownAtOpen.current.knows, skip: new Set(view.skip ?? []) }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [view.help, text, skipKey],
+  );
+
+  /** A run of Chinese in a helped paragraph, its words tappable as anywhere else. */
+  function helpRun(run: string, key: string): ReactNode {
+    return segment(run, lib, ownWords, { bySense: true }).map((t, k) =>
+      t.word ? (
+        <span key={`${key}.${k}`} className="w" role="button" tabIndex={0} onClick={(e) => openWord(t.text, e.currentTarget, `${key}.${k}`)}>
+          {t.text}
+        </span>
+      ) : (
+        <Fragment key={`${key}.${k}`}>{t.text}</Fragment>
+      ),
+    );
+  }
+  function openWord(w: string, el: HTMLElement, key: string) {
+    const id = itemForToken(lib, w);
+    if (!onWord) return openItem(id);
+    const g = glossOf(lib, text, w);
+    onWord({ key: `${text.id}:h:${key}`, word: w, id, el, py: g?.py ?? '', meaning: g ? firstSense(g.d) : '', band: bands.get(w) ?? null });
+  }
   // The learner's highlights and notes, by sentence.
   const hl = text.study?.marks;
 
@@ -266,7 +310,8 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
               printed book's does and no line ends early. Always there, hidden
               when not asked for: switching pinyin on must not move a line. */}
           {[...t.text].map((ch, c, all) => {
-            if (!isHanzi(ch)) return <Fragment key={c}>{ch}</Fragment>;
+            // Read with help, the plain paragraph has no pinyin at all, and no room kept for it.
+            if (!isHanzi(ch) || view.help) return <Fragment key={c}>{ch}</Fragment>;
             const at = all.slice(0, c).filter(isHanzi).length;
             return (
               <ruby key={c}>
@@ -285,6 +330,8 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
 
   return (
     <article className="rd-passage" lang="zh">
+      {/* One drawing over the whole passage, so the Pencil draws anywhere on the page. */}
+      {view.ink && !comic && !story && <InkLayer ink={view.ink} helped={!!helped} />}
       <header className="rd-head">
         {heading}
         {head.kicker && <p className="rd-chapter hanzi">{head.kicker}</p>}
@@ -293,6 +340,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
           {titleAction}
         </div>
         {head.en && head.en !== head.zh && <p className="rd-subtitle">{head.en}</p>}
+        {partNote}
       </header>
 
       {story && (
@@ -305,10 +353,11 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
       <div
         className="rd-zh"
         data-layout={comic ? 'comic' : layout}
+        data-help={helped ? true : undefined}
         data-pinyin={view.pinyin !== 'off' || undefined}
         // The margin beside the paragraphs on a wide page is kept only for what goes in it: the
         // English, the new words, a held line's English. Empty, it squeezed the text to half the page.
-        data-margin={view.translation === 'shown' || view.glosses || revealed.size > 0 || undefined}
+        data-margin={(!helped && (view.translation === 'shown' || view.glosses || revealed.size > 0)) || undefined}
       >
         {comic ? (
           <Comic
@@ -317,6 +366,68 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
             english={view.translation === 'shown'}
             sentence={(i) => sentence(i)}
           />
+        ) : helped ? (
+          helped.map((hp, n) => (
+            <div key={n} className="rd-pair">
+              {/* The paragraph's picture over both of its passages, always large: there is no margin beside them. */}
+              {pictureOf(n) && (
+                <ParagraphPicture
+                  picture={pictureOf(n)!}
+                  size="large"
+                  marks={marks[n]}
+                  onMark={onPoint}
+                  retold={retold}
+                  drawing={!!view.ink?.mode}
+                />
+              )}
+              {/* The paragraph with help: each unknown word with its pinyin over it and its
+                  meaning here after it, read straight through. */}
+              {hp.helped && (
+                <p className="rd-help">
+                  {hp.sentences.map((s) => (
+                    <span key={s.line} className="sent" data-held={held === s.line || undefined} {...hold(s.line)}>
+                      {s.pieces.map((x, k) =>
+                        x.help ? (
+                          <span key={k} className="rd-hw">
+                            <span className="rd-hw-zh w" role="button" tabIndex={0} onClick={(e) => openWord(x.zh, e.currentTarget, `${s.line}.${k}`)}>
+                              {x.zh}
+                              <span className="rd-hw-py" aria-hidden>
+                                {x.help.py}
+                              </span>
+                            </span>
+                            <span className="rd-hw-en" lang="en">
+                              {/* A grammar note is already in brackets: not twice. */}
+                              {/^\(.*\)$/.test(x.help.en) ? ` ${x.help.en} ` : ` (${x.help.en}) `}
+                            </span>
+                          </span>
+                        ) : (
+                          <Fragment key={k}>{helpRun(x.zh, `${s.line}.${k}`)}</Fragment>
+                        ),
+                      )}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {/* The same paragraph plain, as a book's: this one is read aloud and followed. */}
+              <p className="rd-para rd-plain">
+                {hp.lines.map((i) => (
+                  <span
+                    key={i}
+                    id={`line-${text.id}-${i}`}
+                    className="sent"
+                    data-reading={reading === i || undefined}
+                    data-flash={flash === i || undefined}
+                    data-held={held === i || undefined}
+                    data-marked={hl?.[i] && !hl[i]!.off ? true : undefined}
+                    data-noted={hl?.[i]?.note && !hl[i]!.off ? true : undefined}
+                    {...hold(i)}
+                  >
+                    {sentence(i)}
+                  </span>
+                ))}
+              </p>
+            </div>
+          ))
         ) : layout === 'paragraph' ? (
           paras.map((p, n) => (
             <Fragment key={n}>
@@ -325,7 +436,16 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 .map((sc, k) => (
                   <SceneView key={`s${k}`} scene={sc} />
                 ))}
-              {pictureOf(n) && !beside && <ParagraphPicture picture={pictureOf(n)!} size="large" marks={marks[n]} onMark={onPoint} retold={retold} />}
+              {pictureOf(n) && !beside && (
+                <ParagraphPicture
+                  picture={pictureOf(n)!}
+                  size="large"
+                  marks={marks[n]}
+                  onMark={onPoint}
+                  retold={retold}
+                  drawing={!!view.ink?.mode}
+                />
+              )}
               {/* The paragraph, and beside it on a wide page (under it on a
                   narrower one) its English and its new words. */}
               <div className="rd-row" data-pictured={pictureOf(n)?.key ? true : undefined}>
@@ -386,7 +506,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                 <Fragment key={i}>
                   {pic && !beside && (
                     <li className="rd-line-pic">
-                      <ParagraphPicture picture={pic} size="large" marks={marks[paraStarts.get(i)!]} onMark={onPoint} retold={retold} />
+                      <ParagraphPicture picture={pic} size="large" marks={marks[paraStarts.get(i)!]} onMark={onPoint} retold={retold} drawing={!!view.ink?.mode} />
                     </li>
                   )}
                   <li

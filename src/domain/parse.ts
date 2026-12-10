@@ -8,6 +8,8 @@ import {
   LINE_KINDS,
   type GeneratedText,
   type GrammarNote,
+  type HelpKind,
+  type HelpPiece,
   type LineKind,
   type TextLine,
   type TextPlan,
@@ -303,7 +305,28 @@ export function asLine(v: unknown): TextLine | null {
   if ((LINE_KINDS as readonly string[]).includes(kind)) line.kind = kind as LineKind;
   const box = asBox(o.box);
   if (box) line.box = box;
+  const help = asHelp(o.help);
+  if (help) line.help = help;
+  const lit = pick(o, 'lit', 'literal', 'wordForWord');
+  if (lit) line.lit = lit;
   return line;
+}
+
+const HELP_KINDS: readonly HelpKind[] = ['word', 'phrase', 'name', 'grammar'];
+
+/** A line's help pieces, for a book read with help; anything that is not a list of pieces is none. */
+function asHelp(v: unknown): HelpPiece[] | undefined {
+  if (!Array.isArray(v) || !v.length) return undefined;
+  const out: HelpPiece[] = [];
+  for (const p of v) {
+    if (!p || typeof p !== 'object') return undefined;
+    const o = p as Bag;
+    const zh = typeof o.zh === 'string' ? o.zh : '';
+    if (!zh) return undefined;
+    const kind = HELP_KINDS.includes(o.kind as HelpKind) ? (o.kind as HelpKind) : 'word';
+    out.push({ zh, py: typeof o.py === 'string' ? o.py.trim() : '', en: typeof o.en === 'string' ? o.en.trim() : '', kind });
+  }
+  return out;
 }
 
 /** Where a comic's line is on its page, in % of the photo; anything off the photo is no place at all. */

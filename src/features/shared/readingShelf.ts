@@ -13,7 +13,7 @@ export function useReadingShelf(): { set: TextSet; texts: GeneratedText[] } | nu
   const sets = useStore((s) => s.sets);
   const texts = useStore((s) => s.texts);
   return useMemo(() => {
-    const m = /^\/(?:texts|read)\/([^/]+)\/?$/.exec(pathname);
+    const m = /^\/(?:texts|read)\/(?:text\/)?([^/]+)\/?$/.exec(pathname);
     if (!m || m[1] === 'session') return null;
     const key = decodeURIComponent(m[1]!);
     const set = sets.find((s) => s.id === key) ?? sets.find((s) => s.id === texts.find((t) => t.id === key)?.setId);

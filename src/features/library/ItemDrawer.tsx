@@ -1,4 +1,5 @@
 import { useFocusTrap } from '../../ui/useFocusTrap';
+import { DockPin } from '../shared/DockPin';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useMatch } from 'react-router';
 import { nextCollectionName } from '../../domain/collection';
@@ -30,6 +31,8 @@ import { Icon } from '../../ui/Icon';
 interface Props {
   id: ItemId;
   onClose: () => void;
+  /** in the panel pinned beside the page rather than over it (navigation/wordDock) */
+  docked?: boolean;
 }
 
 const IDC_NAME: Record<string, string> = {
@@ -48,7 +51,7 @@ const IDC_NAME: Record<string, string> = {
 };
 
 /** Everything known about one character, in a drawer over the page it was opened from. */
-export function ItemDrawer({ id, onClose }: Props) {
+export function ItemDrawer({ id, onClose, docked = false }: Props) {
   const lib = useLibrary();
   const collect = useCollect();
   const openItem = useOpenItem();
@@ -60,12 +63,14 @@ export function ItemDrawer({ id, onClose }: Props) {
   const { close } = sheet;
 
   useEffect(() => {
+    // Beside the page it is part of the page: Escape is for what floats.
+    if (docked) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [close, docked]);
 
   const inCollections = useMemo(() => collections.filter((x) => x.items.includes(id)), [collections, id]);
 
@@ -87,16 +92,17 @@ export function ItemDrawer({ id, onClose }: Props) {
 
   // R18: Tab goes round the drawer, not off into the page under it.
   const trapped = useRef<HTMLDivElement>(null);
-  useFocusTrap(trapped);
+  const loose = useRef<HTMLDivElement>(null);
+  useFocusTrap(docked ? loose : trapped);
 
   return (
-    <div className="drawer" data-leaving={sheet.leaving || undefined} onClick={close}>
+    <div className={docked ? 'drawer docked' : 'drawer'} data-leaving={sheet.leaving || undefined} onClick={docked ? undefined : close}>
       <div />
       <div
         ref={trapped}
         className="sheet"
-        role="dialog"
-        aria-modal="true"
+        role={docked ? 'region' : 'dialog'}
+        aria-modal={docked ? undefined : true}
         aria-label={char || 'Not found'}
         onClick={(e) => e.stopPropagation()}
         {...sheet.sheetProps}
@@ -108,9 +114,12 @@ export function ItemDrawer({ id, onClose }: Props) {
             <span />
           </div>
           <div className="row sheet-top" style={{ justifyContent: 'space-between' }}>
-            <button className="btn ghost sm close" onClick={close} aria-label="Close">
-              <Icon name="close" />
-            </button>
+            <span className="row sheet-top-start">
+              <button className="btn ghost sm close" onClick={close} aria-label={docked ? 'Clear the word' : 'Close'}>
+                <Icon name="close" />
+              </button>
+              {!docked && <DockPin />}
+            </span>
             {char && (
               <div className="row">
                 {current ? (

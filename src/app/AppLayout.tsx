@@ -8,6 +8,8 @@ import { ItemDrawer } from '../features/library/ItemDrawer';
 import { ProgressDrawer } from '../features/library/ProgressDrawer';
 import { LegacyWorkNotice } from '../features/settings/LegacyWorkNotice';
 import { WordDrawer } from '../features/words/WordDrawer';
+import { WordSide } from './WordSide';
+import { dockablePath, useWordDock } from '../navigation/wordDock';
 import { isWordId } from '../domain/ids';
 import { useItemDrawer } from '../navigation/itemDrawer';
 import { useProgressDrawer } from '../navigation/progressDrawer';
@@ -60,7 +62,11 @@ export function AppLayout() {
   const sitting = SITTING.test(pathname) || pathname.startsWith('/speaking/say/');
   // Reading has the screen edge to edge; on a phone the text page has its own
   // bar and dock, and the sections wait behind its back button.
-  const immersive = /^\/read\/(text|relive)\//.test(pathname);
+  const immersive = /^\/read\/text\//.test(pathname);
+  // On a wide screen, pinned: words open in a column of their own to the right,
+  // where words are what the page is about (reading, the library). Elsewhere,
+  // and in a sitting, a word opens over the page as before.
+  const docked = useWordDock() && !sitting && dockablePath(pathname);
 
   useColorScheme(theme);
   useScrollRestoration(main);
@@ -85,7 +91,7 @@ export function AppLayout() {
   const inMore = !sections.some(lit) && MORE_PATHS.some((p) => pathname.startsWith(p));
 
   return (
-    <div className="app" data-focus={sitting || undefined} data-immersive={immersive || undefined}>
+    <div className="app" data-focus={sitting || undefined} data-immersive={immersive || undefined} data-docked={docked || undefined}>
       <nav className="nav" aria-label="Sections">
         {sections.map((s) => (
           <Link key={s.to} to={s.to} className="nav-tab" aria-current={lit(s) ? 'page' : undefined}>
@@ -140,13 +146,16 @@ export function AppLayout() {
 
       {viewing && <CharViewer />}
 
-      {drawer.item &&
+      {docked && <WordSide item={drawer.item} onClose={drawer.clear} />}
+
+      {!docked &&
+        drawer.item &&
         (isWordId(drawer.item) ? (
           <WordDrawer id={drawer.item} onClose={drawer.close} />
         ) : (
           <ItemDrawer id={drawer.item} onClose={drawer.close} />
         ))}
-      {progress.open && !drawer.item && <ProgressDrawer onClose={progress.close} />}
+      {progress.open && (docked || !drawer.item) && <ProgressDrawer onClose={progress.close} />}
     </div>
   );
 }

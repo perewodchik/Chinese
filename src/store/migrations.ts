@@ -25,6 +25,7 @@ import {
   radicalsFrom,
   radicalsFromLegacy,
 } from './radicalState';
+import { drawingsFrom } from '../domain/ink';
 import {
   DEFAULT_SETTINGS,
   emptyState,
@@ -259,7 +260,9 @@ function setFrom(v: unknown): TextSet | null {
     order: Array.isArray(s.order) ? s.order.filter((x): x is string => typeof x === 'string') : undefined,
     ...optional('shelf', typeof s.shelf === 'string' && s.shelf.trim() ? s.shelf.trim().slice(0, 40) : undefined),
     ...optional('study', arr<string>(s.study).filter((x): x is ItemId => typeof x === 'string' && x.length > 1)),
+    ...optional('skip', arr<string>(s.skip).filter((x): x is string => typeof x === 'string' && x.length > 0)),
     ...optional('catalog', catalogFrom(s.catalog)),
+    ...optional('reading', s.reading === 'help' ? ('help' as const) : undefined),
   };
 }
 
@@ -287,7 +290,9 @@ function studyFrom(v: unknown): TextStudy | undefined {
     ...optional('answers', answersFrom(s.answers)),
     ...optional('copied', typeof s.copied === 'number' && Number.isInteger(s.copied) && s.copied > 0 ? s.copied : undefined),
     ...optional('dictated', typeof s.dictated === 'number' && Number.isInteger(s.dictated) && s.dictated > 0 ? s.dictated : undefined),
+    ...optional('parasRead', arr<number>(s.parasRead).filter((n) => Number.isInteger(n) && n >= 0)),
     ...optional('marks', marksFrom(s.marks)),
+    ...optional('drawings', drawingsFrom(s.drawings)),
   };
   return Object.keys(out).length ? out : undefined;
 }

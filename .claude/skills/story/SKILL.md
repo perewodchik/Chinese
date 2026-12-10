@@ -155,6 +155,26 @@ with the puppets in `scripts/texts/art/kit.mjs` (a chapter's scenes in
 with `put <text id> <¶1.jpg> <¶2.jpg> …`. Look at every picture before putting
 it in.
 
+## A book read with help (Frank's way)
+
+Some books are read with help (`docs/frank-reading.md`; 撒野 is the first):
+each paragraph first with its unknown words' pinyin and meaning in the line,
+then plain. Their chapters differ from an ordinary story's:
+
+- about 75–80% of the characters known, not 85–90%; 250–350 characters;
+- every line cut into pieces with pinyin, a short meaning in this sentence
+  (2–5 English words) and a kind, every piece but a function word glossed
+  (the app hides what the learner knows), plus `lit`, the sentence word for
+  word in the Chinese order, beside `en`;
+- written in the notation of `scripts/texts/help-notation.py` and built into
+  JSON by it; added with `--help-reading`, which refuses a line whose pieces
+  do not make it;
+- no preface: a name is explained the first time it comes in each chapter.
+
+The book's own notes (`.claude/skills/add-text/books/<book>.md`) say where
+its text comes from, how much of the novel a chapter covers, the people and
+what is done so far. Update them with every chapter.
+
 ## 8. The report
 
 Short, in their language: the session and its address (`/read/text/<id>` of the

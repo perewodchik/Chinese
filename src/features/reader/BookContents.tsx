@@ -1,26 +1,28 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { bookTitle, chapterHead, chineseNumber, isFrontMatter, type Book } from '../../domain/bookshelf';
-import { canRelive, castOf, readInBook } from '../../domain/companion';
-import { useStore } from '../../store/store';
+import { chapterHead, chineseNumber, isFrontMatter, type Book } from '../../domain/bookshelf';
+import { chapterRollup, isPartRead, splitChapter } from '../../domain/chapterParts';
 import type { ShelfEntry, TextSet } from '../../domain/text';
 import { paths } from '../../navigation/paths';
 import { Icon } from '../../ui/Icon';
-import { BookCover } from './BookCover';
-import { minutesToRead, shareOf } from './readerProgress';
+import { minutesForHanzi, minutesToRead } from './readerProgress';
 import './shelves.css';
 
 /**
- * The book's chapters, from the list button in the bar: a panel from the
- * left with the cover, then every chapter with where you are in it — read,
- * the one open now, or how many of its words are new to you. A chapter opens
- * on a tap and the panel goes; Escape, Close or a tap beside it put it away.
+ * The book's chapters, dropped from the chapter's name in the bar: every
+ * chapter with where you are in it — read, the one open now, or how long it
+ * is — scrolled to the one open now. A tap outside, Escape or the name in the
+ * bar again puts it away. Across a phone; under the name on a wider screen. Chapters longer
+ * than 450 characters expand into their derived sub-parts (e.g. 3.1, 3.2)
+ * while the full chapter stays on the parent row.
  */
 export function BookContents({
   set,
   book,
   entries,
   page,
+  part,
+  anchor,
   onClose,
 }: {
   set: TextSet;
@@ -28,14 +30,13 @@ export function BookContents({
   entries: ShelfEntry[];
   /** the chapter open now, from 1 */
   page: number;
+  /** 1-based part number open now, or null when viewing the full chapter */
+  part: number | null;
+  /** the bar's button it drops from */
+  anchor: HTMLElement | null;
   onClose: () => void;
 }) {
   const story = book.kind === 'story';
-  // A book with a companion offers each chapter read in it to be lived again (reader/RelivePage).
-  const companion = story && castOf(bookTitle(set.name)) !== null;
-  const texts = useStore((s) => s.texts);
-  const sets = useStore((s) => s.sets);
-  const readInPair = useMemo(() => (companion ? readInBook(texts, sets, bookTitle(set.name)) : new Set<string>()), [companion, texts, sets, set.name]);
   const current = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -46,77 +47,93 @@ export function BookContents({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // Measured once on opening: the bar does not move while it is open.
+  const box = anchor?.closest('.rd-top')?.getBoundingClientRect();
+  const at = anchor?.getBoundingClientRect();
+  const place = { '--toc-top': `${Math.round(box?.bottom ?? 56)}px`, '--toc-left': `${Math.round(Math.max(8, (at?.left ?? 8) - 8))}px` } as CSSProperties;
+
   let n = 0;
   return (
-    <div className="rd-toc-scrim" onClick={onClose}>
+    <div className="rd-toc-scrim" style={place} onClick={onClose}>
       <nav className="rd-toc" role="dialog" aria-modal="true" aria-label="Chapters" onClick={(e) => e.stopPropagation()}>
         <div className="rd-toc-body">
-          <header className="rd-toc-head">
-            <BookCover book={book} width={64} />
-            <span>
-              <b className={/\p{Script=Han}/u.test(book.title) ? 'hanzi' : undefined}>{book.title}</b>
-              <small>
-                {story ? `${entries.filter((e) => !isFrontMatter(e.main)).length} chapters` : `${entries.length} texts`}
-              </small>
-            </span>
-          </header>
-          {companion && entries.some((e) => !isFrontMatter(e.main) && canRelive(e, readInPair)) && (
-            <Link className="rd-toc-row rd-toc-guide" to={paths.guide(set.id)} onClick={onClose}>
-              <span className="rd-toc-badge" aria-hidden>
-                <Icon name="book" size={18} />
-              </span>
-              <span className="rd-toc-title">
-                <span>Guide</span>
-                <small>Who, where and what, from the chapters you have read</small>
-              </span>
-              <Icon name="chevron" size={18} />
-            </Link>
-          )}
+          <p className="rd-toc-head">
+            <b className={/\p{Script=Han}/u.test(book.title) ? 'hanzi' : undefined}>{book.title}</b>
+            <span>{story ? `${entries.filter((e) => !isFrontMatter(e.main)).length} chapters` : `${entries.length} texts`}</span>
+          </p>
           <ol className="rd-toc-list">
             {entries.map((e, i) => {
               const front = story && isFrontMatter(e.main);
               if (!front) n += 1;
-              const head = chapterHead(e.main, story && !front ? n : null);
-              const read = Boolean(e.main.read || e.easier?.read);
-              const now = i + 1 === page;
-              const relive = companion && !front && canRelive(e, readInPair);
+              const num = n;
+              const head = chapterHead(e.main, story && !front ? num : null);
+              const primary = e.easier ?? e.main;
+              const parts = front ? [] : splitChapter(primary);
+              const rollup = parts.length ? chapterRollup(primary, parts, () => null) : null;
+              const read = Boolean(e.main.read || e.easier?.read || (rollup && rollup.partsRead === rollup.partsTotal));
+              const nowFull = i + 1 === page && part === null;
+              const nowAny = i + 1 === page;
               return (
                 <li key={e.main.id} className="rd-toc-item">
                   <Link
-                    ref={now ? current : undefined}
+                    ref={nowFull ? current : undefined}
                     className="rd-toc-row"
                     to={paths.reading(set.id, { page: i + 1 })}
-                    aria-current={now ? 'page' : undefined}
+                    aria-current={nowFull ? 'page' : undefined}
                     onClick={onClose}
                   >
-                    <span className="rd-toc-badge hanzi" data-read={(read && !now) || undefined} aria-hidden>
+                    <span className="rd-toc-badge hanzi" data-read={(read && !nowAny) || undefined} data-len={story && !front ? chineseNumber(num).length : String(num).length} aria-hidden>
                       {/* The chapter open now shows its number, read or not: it is where you are. */}
-                      {read && !now ? <Icon name="check" size={18} /> : front ? <Icon name="book" size={18} /> : story ? chineseNumber(n) : n}
+                      {read && !nowAny ? <Icon name="check" size={18} /> : front ? <Icon name="book" size={18} /> : story ? chineseNumber(num) : num}
                     </span>
                     <span className="rd-toc-title">
                       <span className={front ? undefined : 'hanzi'}>{front ? 'Before the chapters' : head.zh}</span>
-                      <small>{front ? 'Who is who, and the key words' : head.en}</small>
+                      <small>
+                        {front
+                          ? 'Who is who, and the key words'
+                          : rollup
+                            ? `${rollup.partsRead > 0 ? `${rollup.partsRead} of ${rollup.partsTotal} read` : `${rollup.partsTotal} parts`}, ${rollup.totalHanzi.toLocaleString('en')} chars`
+                            : head.en}
+                      </small>
                     </span>
-                    {/* Beside Relive the row's state goes: the tick and the highlight already say it, and the title keeps the room. */}
-                    {!relive && <span className="rd-toc-state">{now ? `${shareOf(e.easier?.id ?? e.main.id) ?? shareOf(e.main.id) ?? 0}%` : read ? '' : `${minutesToRead(e.main)} min`}</span>}
+                    <span className="rd-toc-state">
+                      {read ? '' : rollup ? `${minutesForHanzi(rollup.totalHanzi)} min` : `${minutesToRead(e.main)} min`}
+                    </span>
                   </Link>
-                  {relive && (
-                    <Link className="btn quiet sm rd-toc-relive" to={paths.relive(set.id, i + 1)} onClick={onClose} aria-label={`Relive ${head.zh}`}>
-                      Relive
-                    </Link>
+                  {parts.length > 0 && (
+                    <ol className="rd-toc-sublist">
+                      {parts.map((p) => {
+                        const pDone = isPartRead(primary, p);
+                        const pNow = i + 1 === page && part === p.index;
+                        return (
+                          <li key={p.index}>
+                            <Link
+                              ref={pNow ? current : undefined}
+                              className="rd-toc-row rd-toc-subrow"
+                              to={paths.reading(set.id, { page: i + 1, part: p.index })}
+                              aria-current={pNow ? 'page' : undefined}
+                              onClick={onClose}
+                            >
+                              <span className="rd-toc-subbadge" data-read={(pDone && !pNow) || undefined} aria-hidden>
+                                {pDone && !pNow ? <Icon name="check" size={14} /> : `${num}.${p.index}`}
+                              </span>
+                              <span className="rd-toc-title">
+                                <span className="hanzi rd-toc-preview">{p.preview}</span>
+                                <small>{p.hanzi.toLocaleString('en')} chars</small>
+                              </span>
+                              <span className="rd-toc-state">
+                                {pDone ? '' : `${minutesForHanzi(p.hanzi)} min`}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
                   )}
                 </li>
               );
             })}
           </ol>
-        </div>
-        <div className="rd-toc-foot">
-          <Link className="btn quiet" to={paths.shelf(set.id)}>
-            The book’s page
-          </Link>
-          <button className="btn tonal" onClick={onClose}>
-            Close
-          </button>
         </div>
       </nav>
     </div>

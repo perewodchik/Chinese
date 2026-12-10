@@ -124,9 +124,19 @@ export function SentencePeek({
   return (
     <div ref={card} className="rd-peek rd-peek-sent no-print" data-place={place.kind} style={style} role="dialog" aria-label="The sentence in English">
       {place.kind === 'strip' && <span className="rd-peek-grab" aria-hidden />}
-      <p className="rd-peek-en" lang="en">
-        {line.en || 'No English for this sentence yet.'}
-      </p>
+      {line.lit ? (
+        // A book read with help: the sentence word for word, in the Chinese order, then as English says it.
+        <dl className="rd-peek-two" lang="en">
+          <dt>Word for word</dt>
+          <dd className="rd-peek-lit">{line.lit}</dd>
+          <dt>In English</dt>
+          <dd className="rd-peek-en">{line.en || 'No English for this sentence yet.'}</dd>
+        </dl>
+      ) : (
+        <p className="rd-peek-en" lang="en">
+          {line.en || 'No English for this sentence yet.'}
+        </p>
+      )}
       {line.py && <p className="rd-peek-py">{line.py}</p>}
       <div className="rd-peek-acts">
         <Say text={line.zh} size="lg" title="Hear the sentence" />

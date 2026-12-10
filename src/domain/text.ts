@@ -1,5 +1,6 @@
 import type { ItemId } from './ids';
 import type { TextPicture } from './pictures';
+import { mergeDrawings, type InkRecord } from './ink';
 import type { Scene, Story } from './story';
 /**
  * Reading passages, and the plan that produces them.
@@ -136,6 +137,26 @@ export interface TextLine {
   box?: [number, number, number, number];
   /** in a story with choices: the node it belongs to */
   node?: string;
+  /**
+   * In a book read with help (docs/frank-reading.md): the line cut into
+   * pieces, in order, covering it whole, each with its meaning in this
+   * sentence. Function words and punctuation have an empty meaning.
+   */
+  help?: HelpPiece[];
+  /** in a book read with help: the sentence word for word, in the Chinese order */
+  lit?: string;
+}
+
+/** What a piece of a helped line is: a word, a phrase that means more than its words, a name, or a grammar point. */
+export type HelpKind = 'word' | 'phrase' | 'name' | 'grammar';
+
+/** One piece of a line read with help, and what it means where it stands. */
+export interface HelpPiece {
+  zh: string;
+  py: string;
+  /** its meaning in this sentence, a few words; empty for a function word or punctuation */
+  en: string;
+  kind: HelpKind;
 }
 
 export interface TextWord {
@@ -312,6 +333,12 @@ export interface TextSet {
    */
   study?: ItemId[];
   /**
+   * Words put aside in this book — a name, a place, a word only the story
+   * needs — as written: not counted among its words to learn, not offered for
+   * the list, shown apart under the chapters where they can be taken back.
+   */
+  skip?: string[];
+  /**
    * The reading order, by text id, once somebody has rearranged it. Texts not
    * listed (added since) follow in the order they were written.
    */
@@ -324,6 +351,12 @@ export interface TextSet {
    * an admin, whose next publish then makes a new version of the same book.
    */
   catalog?: { id: string; version: number };
+  /**
+   * How the book is read: 'help' for Ilya Frank's way, each paragraph first
+   * with the unknown words glossed, then plain (docs/frank-reading.md). Set
+   * when the book is made; absent for every other book.
+   */
+  reading?: 'help';
 }
 
 export interface GeneratedText {
@@ -412,12 +445,16 @@ export interface TextStudy {
   copied?: number;
   /** how many of its sentences have been written from dictation, in order, in Write */
   dictated?: number;
+  /** 0-based paragraph indices read to the end, for a long chapter read in parts */
+  parasRead?: number[];
   /**
    * Sentences highlighted, and notes on them, by the sentence's index. Taking
    * a highlight off keeps the record with `off`, so a device that still has
    * it does not bring it back: of two records, the later `at` wins.
    */
   marks?: Record<string, SentenceMark>;
+  /** what was drawn on the page with the Pencil, by paragraph (`ink.ts`) */
+  drawings?: Record<string, InkRecord>;
 }
 
 /** A sentence highlighted, with the learner's note on it if they wrote one. */
@@ -462,7 +499,9 @@ export function mergeStudy(a: TextStudy | undefined, b: TextStudy | undefined): 
     ...optionalField('answers', a.answers || b.answers ? { ...a.answers, ...b.answers } : undefined),
     ...optionalField('copied', max(a.copied, b.copied)),
     ...optionalField('dictated', max(a.dictated, b.dictated)),
+    ...optionalField('parasRead', union(a.parasRead, b.parasRead)),
     ...optionalField('marks', mergeMarks(a.marks, b.marks)),
+    ...optionalField('drawings', mergeDrawings(a.drawings, b.drawings)),
   };
 }
 

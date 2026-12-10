@@ -287,3 +287,33 @@ describe('a shelf that is a book of the shared catalogue', () => {
     }
   });
 });
+
+describe('a book read with help, and its helped lines (docs/frank-reading.md)', () => {
+  const help = [
+    { zh: '蒋丞', py: 'Jiǎng Chéng', en: 'the hero', kind: 'name' },
+    { zh: '冷', py: 'lěng', en: 'cold', kind: 'word' },
+    { zh: '。', py: '', en: '', kind: 'word' },
+  ];
+  const stored = (reading: unknown) => ({
+    version: 11,
+    collections: [],
+    sets: [{ id: 's', name: '撒野', createdAt: 1, reading }],
+    texts: [{ id: 't', setId: 's', title: 'The new one', lines: [{ zh: '蒋丞冷。', py: '', en: 'Jiang Cheng was cold.', help, lit: 'Jiang Cheng cold.' }] }],
+  });
+
+  it('keeps the book’s way of reading and the lines’ help, and writes them back', () => {
+    const state = hydrate(stored('help'));
+    assert.equal(state.sets[0]?.reading, 'help');
+    assert.deepEqual(state.texts[0]?.lines[0]?.help, help);
+    assert.equal(state.texts[0]?.lines[0]?.lit, 'Jiang Cheng cold.');
+    const back = serialise(state);
+    assert.equal(back.sets[0]?.reading, 'help');
+    assert.deepEqual(back.texts[0]?.lines[0]?.help, help);
+  });
+
+  it('reads anything else as an ordinary book', () => {
+    for (const bad of [undefined, null, 'frank', true]) {
+      assert.equal('reading' in (hydrate(stored(bad)).sets[0] ?? {}), false, String(bad));
+    }
+  });
+});

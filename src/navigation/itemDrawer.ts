@@ -32,7 +32,7 @@ export function useOpenItem(): (id: ItemId) => void {
   );
 }
 
-export function useItemDrawer(): { item: ItemId | null; close: () => void } {
+export function useItemDrawer(): { item: ItemId | null; close: () => void; clear: () => void } {
   const navigate = useNavigate();
   const location = useLocation();
   const item = new URLSearchParams(location.search).get(PARAM);
@@ -53,5 +53,14 @@ export function useItemDrawer(): { item: ItemId | null; close: () => void } {
     );
   }, [navigate, location]);
 
-  return { item, close };
+  // The panel pinned beside the page is not closed but emptied: the word
+  // goes, where it is, and Back still steps through the words looked at.
+  const clear = useCallback(() => {
+    const params = new URLSearchParams(location.search);
+    params.delete(PARAM);
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true, preventScrollReset: true });
+  }, [navigate, location]);
+
+  return { item, close, clear };
 }

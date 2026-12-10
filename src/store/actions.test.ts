@@ -181,6 +181,16 @@ describe('a book of the shared catalogue', () => {
   });
 });
 
+describe('a book read with help', () => {
+  it('stays read with help when two devices meet, whichever had it', () => {
+    const shelf = (reading?: 'help') => ({ id: 's', name: '撒野', createdAt: 1, ...(reading && { reading }) });
+    const merged = (a?: 'help', b?: 'help') => mergeStates({ ...emptyState(), sets: [shelf(a)] }, { ...emptyState(), sets: [shelf(b)] }).sets[0]?.reading;
+    assert.equal(merged(undefined, 'help'), 'help');
+    assert.equal(merged('help', undefined), 'help');
+    assert.equal(merged(undefined, undefined), undefined);
+  });
+});
+
 describe('radicals', () => {
   it('adds a radical to a set once, however often the change is replayed', () => {
     const set = {
@@ -321,6 +331,19 @@ describe('text collections', () => {
     assert.equal(run(state, { type: 'set/study', id: 'gone', items: ['c你'], add: true }), state);
   });
 
+  it('puts a book’s words aside, off its list, and takes them back', () => {
+    let state = run(start(), { type: 'set/study', id: 'a', items: ['w孙悟空', 'c好'], add: true });
+    state = run(state, { type: 'set/skip', id: 'a', words: ['孙悟空', '唐僧'], skip: true });
+    state = run(state, { type: 'set/skip', id: 'a', words: ['唐僧'], skip: true });
+    let set = state.sets.find((s) => s.id === 'a');
+    assert.deepEqual(set?.skip, ['孙悟空', '唐僧']);
+    assert.deepEqual(set?.study, ['c好']);
+    state = run(state, { type: 'set/skip', id: 'a', words: ['孙悟空'], skip: false });
+    set = state.sets.find((s) => s.id === 'a');
+    assert.deepEqual(set?.skip, ['唐僧']);
+    assert.equal(run(state, { type: 'set/skip', id: 'gone', words: ['你'], skip: true }), state);
+  });
+
   it('reads a retelling and the book’s passage with the same title as one text with two versions', () => {
     const easy = { ...text('e', 'a', 1), titleZh: '为什么？', title: 'Why? (easier)', model: 'Claude · adapted from 十万个为什么' };
     const book = { ...text('o', 'a', 2), titleZh: '为什么？', title: 'Why?', model: 'Book · 十万个为什么' };
@@ -331,5 +354,36 @@ describe('text collections', () => {
     assert.equal(entries[1]?.easier, null);
     // The shelf's words and characters come from what is read: the retelling, not the book's passage too.
     assert.deepEqual(taughtTexts([easy, book, text('x', 'a', 3)]).map((t) => t.id), ['e', 'x']);
+  });
+});
+
+describe('marking a text read or not read by hand', () => {
+  const withParas = (paras: number[], read = false): AppState => ({
+    ...emptyState(),
+    texts: [
+      {
+        id: 'a1', title: 'A', titleZh: '甲', topic: '', length: 'short', level: 'edge', genre: 'story', createdAt: 1, model: 't',
+        lines: [], vocab: [], questions: [], grammar: [], note: '', teach: [], glosses: {}, basis: [],
+        read, study: { parasRead: paras, heard: 1 },
+      },
+    ],
+  });
+  const a1 = (s: AppState) => s.texts.find((t) => t.id === 'a1')!;
+
+  it('takes every part read with it when not read', () => {
+    const s = run(withParas([0, 1, 2, 3], true), { type: 'text/setRead', id: 'a1', read: false });
+    assert.equal(a1(s).read, false);
+    assert.deepEqual(a1(s).study, { heard: 1 });
+  });
+
+  it('takes only the named part when given its paragraphs', () => {
+    const s = run(withParas([0, 1, 2, 3]), { type: 'text/setRead', id: 'a1', read: false, paras: [2, 3] });
+    assert.deepEqual(a1(s).study?.parasRead, [0, 1]);
+  });
+
+  it('keeps two parts marked not read in a row as two changes', () => {
+    const one: Action = { type: 'text/setRead', id: 'a1', read: false, paras: [0] };
+    const two: Action = { type: 'text/setRead', id: 'a1', read: false, paras: [1] };
+    assert.equal(coalesce(one, two), null);
   });
 });
