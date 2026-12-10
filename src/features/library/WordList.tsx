@@ -19,6 +19,10 @@ export interface ListWord {
   d: string;
   /** its place among the commonest words, shown before it */
   n?: number;
+  /** how much it is needed now, 0–10 (domain/wordNeed), shown before it in place of `n` */
+  need?: number;
+  /** its band's name under the score: HSK 3, Other, Name */
+  band?: string;
   ex?: SyllabusWord['ex'];
 }
 
@@ -47,6 +51,7 @@ const STEP = 40;
  * filter changes, so nothing moves under the thumb.
  */
 export function WordList({ words, where, resetKey }: { words: ListWord[]; where: string; resetKey: string }) {
+  const scored = words.some((x) => x.need !== undefined);
   const know = useWordKnowledge();
   const openItem = useOpenItem();
   const toast = useToast();
@@ -133,7 +138,7 @@ export function WordList({ words, where, resetKey }: { words: ListWord[]; where:
           : 'No words here.';
 
   return (
-    <div className="wl" data-choosing={choosing || undefined}>
+    <div className="wl" data-choosing={choosing || undefined} data-scored={scored || undefined}>
       <div className="seg wl-show" role="group" aria-label="Show">
         {SHOWS.map((s) => (
           <button key={s} aria-pressed={show === s} onClick={() => setQuery('show', s, 'all')}>
@@ -190,7 +195,18 @@ export function WordList({ words, where, resetKey }: { words: ListWord[]; where:
                     }
                   >
                     <span className="wl-n" aria-hidden>
-                      {choosing ? <span className="wl-tick" data-on={on || undefined}>{on && <Icon name="check" size={14} />}</span> : x.n}
+                      {choosing ? (
+                        <span className="wl-tick" data-on={on || undefined}>
+                          {on && <Icon name="check" size={14} />}
+                        </span>
+                      ) : x.need !== undefined ? (
+                        <span className="wl-need">
+                          <b>{x.need.toFixed(1)}</b>
+                          <small>{x.band}</small>
+                        </span>
+                      ) : (
+                        x.n
+                      )}
                     </span>
                     <span className="hanzi wl-zh" lang="zh">
                       {x.w}

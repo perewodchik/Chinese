@@ -72,11 +72,32 @@
 }
 
 /* The word, its reading and meaning: one button, the drawer a tap away (or chosen, when choosing). */
+.wl {
+  /* The number's column, and the room for three characters, so every row's
+     reading and meaning start at the same place; a longer word takes more. */
+  --wl-n: 32px;
+  --wl-zh: 92px;
+}
+
+.wl[data-scored] {
+  --wl-n: 44px;
+}
+
+@media (max-width: 480px) {
+  .wl {
+    --wl-zh: 80px;
+  }
+
+  .wl-zh {
+    font-size: 26px;
+  }
+}
+
 .wl-open {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: 32px auto minmax(0, 1fr);
+  grid-template-columns: var(--wl-n) minmax(var(--wl-zh), max-content) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-height: 60px;
@@ -93,6 +114,25 @@
   font-size: 12.5px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+}
+
+/* How much the word is needed, over its band. */
+.wl-need {
+  display: grid;
+  justify-items: end;
+  line-height: 1.2;
+}
+
+.wl-need b {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.wl-need small {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .wl-tick {
@@ -161,7 +201,7 @@
 /* Its sentences under it, in from the number's column. */
 .wl-ex {
   list-style: none;
-  margin: -2px 0 12px 42px;
+  margin: -2px 0 12px calc(var(--wl-n) + 10px);
   padding: 0;
   display: grid;
   gap: 10px;
@@ -211,9 +251,10 @@
 }
 
 /* ------------------------------------------------- the 1000 commonest words */
-/* A list reads at a book's width on an iPad, not across the whole screen. */
+/* A list reads at a book's width on an iPad, not across the whole screen, in the middle of it. */
 .common-page {
   max-width: 760px;
+  margin-inline: auto;
 }
 
 .common-title {
@@ -349,9 +390,83 @@
   font: 400 30px/1.2 var(--han);
 }
 
-/* Chapters five at a time: a label each, as wide as it needs. */
-.bw-chapters button {
-  width: auto;
-  height: 40px;
-  padding: 0 14px;
+/* ------------------------------------------------------- one book's words
+   A column on a phone and on an iPad held upright: the book, the choices,
+   the words. With room for both (the frame's width, so the pinned word panel
+   counts), the book and the choices stand in a column of their own beside
+   the words, and stay in sight while the words scroll. */
+.bw-frame {
+  container: bw / inline-size;
+}
+
+.bw-rule {
+  margin: 0 0 14px;
+  font-family: var(--read);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.seg.bw-sort {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+}
+
+.bw-sort button {
+  min-height: 40px;
+}
+
+/* Bands and chapters: a strip that scrolls sideways on a phone. */
+.bw-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--gutter)) 10px;
+  padding: 0 var(--gutter) 2px;
+  scrollbar-width: none;
+}
+
+.bw-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.bw-strip .chip {
+  flex: none;
+  min-height: 36px;
+}
+
+.bw-chapters {
+  margin-bottom: 14px;
+}
+
+@container bw (min-width: 940px) {
+  .bw-page {
+    max-width: 1120px;
+  }
+
+  .bw-cols {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .bw-side {
+    position: sticky;
+    top: 12px;
+  }
+
+  .bw-strip {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding: 0;
+  }
+
+  .bw-head {
+    align-items: center;
+  }
 }
