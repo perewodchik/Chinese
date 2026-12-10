@@ -17,7 +17,7 @@ export interface PictureMark {
  * the text never moves when it arrives: large above the paragraph, or small
  * beside its first lines, the text running round it. Both modes preserve the
  * picture's own aspect ratio (4:3, 16:9, etc.) so nothing is cropped. A tap
- * shows it whole in a dialog, except while the learner draws: then the Pencil
+ * shows it whole in a dialog the screen's whole width, except while the learner draws: then the Pencil
  * draws on it, as on the rest of the page.
  *
  * A comic's page photo carries its lines' places (`marks`): each is a spot on
@@ -107,7 +107,7 @@ export function ParagraphPicture({
         </span>
       )}
       {open && (
-        <Modal title="Picture" onClose={() => setOpen(false)} wide>
+        <Modal title="Picture" onClose={() => setOpen(false)} full>
           <div className="rd-pic-large" style={{ aspectRatio: ratio }}>
             <img src={src} alt="" width={picture.w} height={picture.h} />
           </div>

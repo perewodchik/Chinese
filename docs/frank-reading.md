@@ -159,8 +159,9 @@ hairline of how far down the chapter you are. Nothing added.
 ### What goes quiet in this mode
 Underlines of unknown words, the new-word glosses in the margin, pinyin over
 words, the sentence's English on hold. The tap's word card stays. A
-paragraph's picture stays, above both passages, the column's width, with
-square corners; a tap shows it whole in a dialog.
+paragraph's picture stays, beside the first passage as in any text (over it,
+the column's width, on a phone), with square corners; a tap shows it whole
+in a dialog the screen's whole width.
 
 ### Aa
 The page colour, the type, the size and the spacing as now. In place of

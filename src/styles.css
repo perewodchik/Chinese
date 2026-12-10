@@ -2419,6 +2419,25 @@ select.mt {
   max-width: 680px;
 }
 
+/* The screen's whole width, edge to edge, for a picture to be seen whole: no margin
+   round the dialog and none inside it. A tall picture scrolls. */
+.modal-scrim.as-full {
+  padding: 0;
+  padding-top: env(safe-area-inset-top);
+}
+
+.modal.full {
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+.modal.full > .modal-body {
+  padding: 0;
+}
+
 /* A card already claimed by a collection. A dot rather than the collection's
    name: three hundred cards each captioned "HSK 1" is noise, and the one
    thing worth seeing at a glance is whether it is spoken for. The name is in

@@ -2138,7 +2138,23 @@ label.rd-aa-row {
   height: 100%;
 }
 
+/* In the passage read with help the lines are lower (its own line height, not the
+   reader's), so the picture beside them counts four of them. On a phone, where it stands
+   over the passage, it leaves room for the pinyin over the first line. */
+.rd-help > .rd-pic[data-size='beside'] {
+  margin-bottom: 1.3em;
+}
+
+@media (min-width: 700px) {
+  .rd-help > .rd-pic[data-size='beside'] {
+    --lh: 1.85em;
+    --lines: 4;
+    margin: 0.4em 0 0 0.6em;
+  }
+}
+
 /* a paragraph holds its picture, however short the paragraph */
+.rd-help:has(> .rd-pic[data-size='beside']),
 .rd-para:has(> .rd-pic[data-size='beside']),
 .rd-line-body:has(> .rd-pic[data-size='beside']) {
   display: flow-root;

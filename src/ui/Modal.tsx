@@ -12,6 +12,8 @@ interface Props {
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  /** the screen's whole width, edge to edge: a picture shown as large as it can be */
+  full?: boolean;
   /** on a phone, rise from the bottom edge as a sheet */
   sheet?: boolean;
 }
@@ -31,6 +33,7 @@ export function Modal({
   children,
   footer,
   wide,
+  full,
   sheet,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -53,11 +56,11 @@ export function Modal({
   }, [onClose, onConfirm]);
 
   return createPortal(
-    <div className={`modal-scrim${sheet ? ' as-sheet' : ''}`} onClick={onClose} role="presentation">
+    <div className={`modal-scrim${sheet ? ' as-sheet' : ''}${full ? ' as-full' : ''}`} onClick={onClose} role="presentation">
       <div
         ref={box}
         tabIndex={-1}
-        className={`modal${wide ? ' wide' : ''}`}
+        className={`modal${wide ? ' wide' : ''}${full ? ' full' : ''}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

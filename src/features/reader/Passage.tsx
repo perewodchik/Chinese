@@ -369,8 +369,9 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
         ) : helped ? (
           helped.map((hp, n) => (
             <div key={n} className="rd-pair">
-              {/* The paragraph's picture over both of its passages, always large: there is no margin beside them. */}
-              {pictureOf(n) && (
+              {/* The paragraph's picture: beside its first lines, as in any text (in the passage with
+                  help, the first one read), or large over both passages when the learner chose so. */}
+              {pictureOf(n) && !beside && (
                 <ParagraphPicture
                   picture={pictureOf(n)!}
                   size="large"
@@ -384,6 +385,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                   meaning here after it, read straight through. */}
               {hp.helped && (
                 <p className="rd-help">
+                  {pictureOf(n) && beside && <ParagraphPicture picture={pictureOf(n)!} size="beside" drawing={!!view.ink?.mode} />}
                   {hp.sentences.map((s) => (
                     <span key={s.line} className="sent" data-held={held === s.line || undefined} {...hold(s.line)}>
                       {s.pieces.map((x, k) =>
@@ -410,6 +412,9 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
               )}
               {/* The same paragraph plain, as a book's: this one is read aloud and followed. */}
               <p className="rd-para rd-plain">
+                {!hp.helped && pictureOf(n) && beside && (
+                  <ParagraphPicture picture={pictureOf(n)!} size="beside" drawing={!!view.ink?.mode} />
+                )}
                 {hp.lines.map((i) => (
                   <span
                     key={i}
@@ -451,7 +456,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
               <div className="rd-row" data-pictured={pictureOf(n)?.key ? true : undefined}>
                 <p className="rd-para">
                   {/* The picture first, so it stands at the top of the block. */}
-                  {pictureOf(n) && beside && <ParagraphPicture picture={pictureOf(n)!} size="beside" />}
+                  {pictureOf(n) && beside && <ParagraphPicture picture={pictureOf(n)!} size="beside" drawing={!!view.ink?.mode} />}
                   {p.map((i) => (
                     <span
                       key={i}
@@ -526,7 +531,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
                       {i + 1}
                     </button>
                     <div className="rd-line-body">
-                      {pic && beside && <ParagraphPicture picture={pic} size="beside" />}
+                      {pic && beside && <ParagraphPicture picture={pic} size="beside" drawing={!!view.ink?.mode} />}
                       <p className="rd-line-zh sent" data-held={held === i || undefined} {...hold(i)}>
                         {sentence(i)}
                       </p>
