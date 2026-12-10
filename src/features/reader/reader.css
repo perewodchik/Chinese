@@ -2067,7 +2067,7 @@ label.rd-aa-row {
 }
 
 /* Over a paragraph read with help the picture is the column's width, edge to edge with the text under it. */
-.rd-pair .rd-pic-frame {
+.rd-helped .rd-pic-frame {
   width: 100%;
 }
 
@@ -3949,7 +3949,7 @@ a.rd-more-row {
    is a crib: a little smaller, the unknown word's pinyin over it and its
    meaning after it, small and in pencil, read straight through.
 ---------------------------------------------------------------------------- */
-.rd-pair {
+.rd-helped {
   min-width: 0;
   max-width: 100%;
   margin: 0 0 20px;

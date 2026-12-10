@@ -334,20 +334,11 @@ export function ShelfPage() {
                       <span className="book-row-n hanzi" data-len={String(front ? 1 : story ? chineseNumber(num).length : String(num).length)} aria-hidden>
                         {front ? '序' : story ? chineseNumber(num) : num}
                       </span>
-                      <span className={rollup ? 'book-row-title book-row-title-tree' : 'book-row-title'}>
+                      <span className="book-row-title">
                         <span className="book-row-title-line">
                           <b className="hanzi">{front ? e.main.titleZh || e.main.title : chapterHead(e.main, null).zh}</b>
-                          {subtitle && <small>{subtitle}</small>}
+                          {rollup ? <small>{rollup.totalHanzi.toLocaleString('en')} chars</small> : subtitle && <small>{subtitle}</small>}
                         </span>
-                        {rollup && (
-                          <span className="book-row-total">
-                            {state === 'done'
-                              ? `${rollup.partsTotal} of ${rollup.partsTotal} parts read, ${rollup.totalHanzi.toLocaleString('en')} chars`
-                              : rollup.partsRead > 0
-                                ? `${rollup.partsRead} of ${rollup.partsTotal} parts read, ${rollup.totalHanzi.toLocaleString('en')} chars`
-                                : `${rollup.partsTotal} parts, ${rollup.totalHanzi.toLocaleString('en')} chars`}
-                          </span>
-                        )}
                       </span>
                       <span className="book-row-state">
                         {state === 'done' ? (

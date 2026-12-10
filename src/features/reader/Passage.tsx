@@ -368,7 +368,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
           />
         ) : helped ? (
           helped.map((hp, n) => (
-            <div key={n} className="rd-pair">
+            <div key={n} className="rd-helped">
               {/* The paragraph's picture over both of its passages, always large: there is no margin beside them. */}
               {pictureOf(n) && (
                 <ParagraphPicture
