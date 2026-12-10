@@ -368,7 +368,7 @@ export function Passage({ text, view, reading, flash, revealed, onReveal, onHold
           />
         ) : helped ? (
           helped.map((hp, n) => (
-            <div key={n} className="rd-pair">
+            <div key={n} className="rd-helped">
               {/* The paragraph's picture: beside its first lines, as in any text (in the passage with
                   help, the first one read), or large over both passages when the learner chose so. */}
               {pictureOf(n) && !beside && (
