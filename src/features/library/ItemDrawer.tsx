@@ -3,7 +3,7 @@ import { DockPin } from '../shared/DockPin';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useMatch } from 'react-router';
 import { nextCollectionName } from '../../domain/collection';
-import { wordId, type ItemId } from '../../domain/ids';
+import type { ItemId } from '../../domain/ids';
 import { characterOf, partGloss } from '../../domain/library';
 import {
   DAY,
@@ -16,7 +16,6 @@ import {
   type SkillBook,
 } from '../../domain/memory';
 import { seriesFor } from '../../domain/series';
-import { useOpenItem } from '../../navigation/itemDrawer';
 import { paths } from '../../navigation/paths';
 import { LevelPicker } from '../../ui/LevelPicker';
 import { useStore } from '../../store/store';
@@ -28,6 +27,7 @@ import { CollectionPicker, useCollect } from '../shared/collect';
 import { useLibrary } from '../shared/library';
 import { Icon } from '../../ui/Icon';
 import { BookHint } from './BookHint';
+import { DrawerWords, KeyPicture } from './KeyPicture';
 
 interface Props {
   id: ItemId;
@@ -55,7 +55,6 @@ const IDC_NAME: Record<string, string> = {
 export function ItemDrawer({ id, onClose, docked = false }: Props) {
   const lib = useLibrary();
   const collect = useCollect();
-  const openItem = useOpenItem();
   const learned = useStore((s) => s.learned.has(id));
   const book = useStore((s) => s.recall[id]);
   const collections = useStore((s) => s.collections);
@@ -254,22 +253,7 @@ export function ItemDrawer({ id, onClose, docked = false }: Props) {
             </h2>
             <SkillHolds book={book} />
 
-            {c?.ids && c.parts.length > 1 && (
-              <>
-                <div className="subtle-rule" />
-                <h2 style={{ fontSize: 13, margin: '0 0 8px' }}>Built from</h2>
-                <div className="row">
-                  <span className="tiny muted">{IDC_NAME[c.ids[0]] ?? ''}</span>
-                  {c.parts.map((p, i) => (
-                    <span key={i} className="row" style={{ gap: 6 }}>
-                      {i > 0 && <span className="muted">+</span>}
-                      <Glyph char={p} strokes={lib.strokes} size={28} />
-                      <span className="small muted">{partGloss(lib.components, c, p)}</span>
-                    </span>
-                  ))}
-                </div>
-              </>
-            )}
+            {c?.ids && c.parts.length > 1 && <KeyPicture c={c} lib={lib} layout={IDC_NAME[c.ids[0]] ?? ''} />}
 
             {c?.ety && (
               <div className="hint" style={{ marginTop: 10 }}>
@@ -314,33 +298,7 @@ export function ItemDrawer({ id, onClose, docked = false }: Props) {
               </>
             )}
 
-            {c && c.words.length > 0 && (
-              <>
-                <div className="subtle-rule" />
-                <h2 style={{ fontSize: 13, margin: '0 0 8px' }}>Common words</h2>
-                <div className="wordrow">
-                  {c.words.map((w) => (
-                    <div key={w.w} className="word">
-                      <div className="w">
-                        <button
-                          type="button"
-                          className="word-link hanzi"
-                          title="Everything about this word"
-                          onClick={() => openItem(wordId(w.w))}
-                        >
-                          {w.w}
-                        </button>
-                        <Say text={w.w} />
-                      </div>
-                      <div className="small" style={{ color: 'var(--accent)' }}>
-                        {w.p}
-                      </div>
-                      <div className="tiny muted">{w.d}</div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+            {c && <DrawerWords c={c} />}
 
             {c?.sent && (
               <p style={{ marginTop: 14 }}>

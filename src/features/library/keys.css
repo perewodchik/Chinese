@@ -1,0 +1,202 @@
+/* ----------------------------------------------------------------------------
+   Characters by key: the drawer's picture of one character's parts, its one
+   list of words, and the page that draws a whole set as families of a key.
+---------------------------------------------------------------------------- */
+
+/* The character in its parts' colours, the parts beside it in the same ones. */
+.kp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kp-whole {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.kp-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kp-parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The outline takes the text colour, so the colour set on its box is the part's. */
+.kp-part {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+
+.kp-key {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.kp-ties {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.kp-ties p,
+.kg-ties p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+}
+
+.kp-tie {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kp-tie:hover {
+  background: var(--accent-soft);
+}
+
+/* The drawer's words: one line a word, the book's marked. */
+.dw {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+.dw li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.dw li:first-child {
+  border-top: 0;
+}
+
+.dw-w {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.dw-py {
+  flex: none;
+  color: var(--py);
+}
+
+.dw-en {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The page: a block a key. */
+.kg-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.kg-head .grow {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kg-key {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--card-2);
+}
+
+.kg-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.kg-tile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.kg-sq {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+}
+
+.kg-py {
+  color: var(--py);
+}
+
+.kg-en {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kg-ties {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.kg-part {
+  font-size: 18px;
+}
