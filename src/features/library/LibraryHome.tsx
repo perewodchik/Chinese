@@ -17,7 +17,8 @@ import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { useTitle } from '../../ui/useTitle';
 import { useLibrary } from '../shared/library';
-import { bandSet, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
+import { bandSet, bookSets, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
+import { bandCounts, bandLine, BOOKS } from '../../domain/charBook';
 import { CharTile, WordRow } from './SetPage';
 import { BookCover } from '../shared/BookCover';
 import { commonWords, hundredsKnown } from './commonWords';
@@ -273,6 +274,8 @@ export function LibraryHome() {
               <CommonCard />
 
               <BooksSlider />
+
+              <CharBooks />
 
               <section className="block">
                 <h2 className="block-title">Topics</h2>
@@ -568,5 +571,52 @@ function BooksSlider() {
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * The books of characters read on paper beside the app (domain/charBook): a
+ * row a chapter, with how many of its characters are known, how many are
+ * left, its HSK bands and its bar. “Known” counts as the topics count it,
+ * level 2 and up; the bar shows the met ones too, in the lightest green.
+ */
+function CharBooks() {
+  const lib = useLibrary();
+  const collections = useStore((s) => s.collections);
+  const progress = useSetProgress();
+  const sets = useMemo(() => bookSets(lib).map((s) => withList(s, collections)), [lib, collections]);
+  return (
+    <>
+      {BOOKS.map((book) => (
+        <section key={book.id} className="block">
+          <h2 className="block-title">{book.title}</h2>
+          <div className="list">
+            {sets
+              .filter((s) => s.id.startsWith(`book-${book.id}-`))
+              .map((s) => {
+                const p = progress(s);
+                const known = p.levels[2] + p.levels[3];
+                const total = s.chars.length;
+                return (
+                  <Link key={s.id} className="lib-set" to={paths.librarySet(s.id)}>
+                    <span className="grow">
+                      <b>{s.name}</b>
+                      <span className="hanzi lib-strip" aria-hidden>
+                        {s.chars.slice(0, 14).join('')}
+                      </span>
+                      <span className="small muted">
+                        {known === total ? `All ${total} known` : `${known} of ${total} known, ${total - known} to learn`}
+                      </span>
+                      <span className="small muted">{bandLine(bandCounts(lib, s.chars))}</span>
+                      <Bar levels={p.levels} />
+                    </span>
+                    <Icon name="chevron" className="muted" />
+                  </Link>
+                );
+              })}
+          </div>
+        </section>
+      ))}
+    </>
   );
 }

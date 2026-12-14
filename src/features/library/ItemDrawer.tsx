@@ -27,6 +27,7 @@ import { useSheetDrag } from '../../ui/useSheetDrag';
 import { CollectionPicker, useCollect } from '../shared/collect';
 import { useLibrary } from '../shared/library';
 import { Icon } from '../../ui/Icon';
+import { BookHint } from './BookHint';
 
 interface Props {
   id: ItemId;
@@ -283,6 +284,8 @@ export function ItemDrawer({ id, onClose, docked = false }: Props) {
                 )}
               </div>
             )}
+
+            {c && <BookHint char={c.c} />}
 
             {strokes && (
               <>

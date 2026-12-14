@@ -25,6 +25,7 @@ import { useCollect } from '../shared/collect';
 import { useLibrary } from '../shared/library';
 import { useSetProgress } from './LibraryHome';
 import { findSet } from '../shared/sets';
+import { bandCounts, bandLine } from '../../domain/charBook';
 import './home.css';
 
 /** By how well it is known, from review alone: not yet (0), met (1), known (2 or 3). */
@@ -226,6 +227,12 @@ export function SetPage() {
 
       <h1 className="set-title">{set.name}</h1>
       {set.blurb && <p className="set-blurb">{set.blurb}</p>}
+      {set.group === 'book' && set.chars.length > 0 && <p className="small muted">{bandLine(bandCounts(lib, set.chars))}</p>}
+      {set.missing && set.missing.length > 0 && (
+        <p className="small muted">
+          Not shown: <span className="hanzi">{set.missing.join(' ')}</span>, which this site’s dictionary does not have yet.
+        </p>
+      )}
 
       <div className="set-done">
         <span className="small set-levels">
