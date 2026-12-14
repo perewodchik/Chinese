@@ -7,7 +7,7 @@ import { oneOf, useQuery } from '../../navigation/query';
 import { stored } from '../../platform/storage';
 import { setLevel } from '../../store/commands';
 import { Icon } from '../../ui/Icon';
-import { LevelMark } from '../../ui/LevelMark';
+import { WordRow } from '../../ui/WordRow';
 import { useToast } from '../../ui/toast';
 import { useWordKnowledge } from '../shared/useWordKnowledge';
 import './wordlist.css';
@@ -172,61 +172,43 @@ export function WordList({ words, where, resetKey }: { words: ListWord[]; where:
           <p>{empty}</p>
         </div>
       ) : (
-        <ol className="wl-rows">
+        <ol className="hz-words wl-rows">
           {shown.slice(0, cap).map((x) => {
-            const level = know.level(x.w);
             const on = picked.has(x.w);
-            const next = ((level + 1) % 4) as Level;
             return (
-              <li key={x.w} className="wl-row">
-                <div className="wl-line">
-                  <button
-                    className="wl-open"
-                    aria-pressed={choosing ? on : undefined}
-                    onClick={() =>
-                      choosing
-                        ? setPicked((p) => {
-                            const n = new Set(p);
-                            if (n.has(x.w)) n.delete(x.w);
-                            else n.add(x.w);
-                            return n;
-                          })
-                        : openItem(wordId(x.w))
-                    }
-                  >
-                    <span className="wl-n" aria-hidden>
-                      {choosing ? (
-                        <span className="wl-tick" data-on={on || undefined}>
-                          {on && <Icon name="check" size={14} />}
-                        </span>
-                      ) : x.need !== undefined ? (
-                        <span className="wl-need">
-                          <b>{x.need.toFixed(1)}</b>
-                          <small>{x.band}</small>
-                        </span>
-                      ) : (
-                        x.n
-                      )}
+              <WordRow
+                key={x.w}
+                word={x.w}
+                py={x.py}
+                gloss={x.d}
+                id={wordId(x.w)}
+                level={know.level(x.w)}
+                picked={choosing ? on : undefined}
+                onOpen={() =>
+                  choosing
+                    ? setPicked((p) => {
+                        const n = new Set(p);
+                        if (n.has(x.w)) n.delete(x.w);
+                        else n.add(x.w);
+                        return n;
+                      })
+                    : openItem(wordId(x.w))
+                }
+                lead={
+                  choosing ? (
+                    <span className="wl-tick" data-on={on || undefined}>
+                      {on && <Icon name="check" size={14} />}
                     </span>
-                    <span className="hanzi wl-zh" lang="zh">
-                      {x.w}
+                  ) : x.need !== undefined ? (
+                    <span className="wl-need">
+                      <b>{x.need.toFixed(1)}</b>
+                      <small>{x.band}</small>
                     </span>
-                    <span className="wl-said-it">
-                      <span className="wl-py">{x.py}</span>
-                      <span className="wl-d">{x.d}</span>
-                    </span>
-                  </button>
-                  <button
-                    className="wl-level"
-                    data-level={level}
-                    onClick={() => setLevel([wordId(x.w)], next)}
-                    title={`${LEVEL_NAME[level]}. Tap for ${LEVEL_NAME[next]}`}
-                    aria-label={`${x.w}: ${LEVEL_NAME[level]}. Tap for ${LEVEL_NAME[next]}`}
-                  >
-                    <LevelMark level={level} />
-                    <span>{LEVEL_NAME[level]}</span>
-                  </button>
-                </div>
+                  ) : (
+                    x.n
+                  )
+                }
+              >
                 {examples && x.ex && x.ex.length > 0 && (
                   <ul className="wl-ex">
                     {x.ex.map((e) => (
@@ -240,7 +222,7 @@ export function WordList({ words, where, resetKey }: { words: ListWord[]; where:
                     ))}
                   </ul>
                 )}
-              </li>
+              </WordRow>
             );
           })}
         </ol>

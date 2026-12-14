@@ -4,7 +4,7 @@ import { itemsLabel, type ItemId } from '../../domain/ids';
 import { factsOf, sortByLibrary } from '../../domain/library';
 import { useOpenItem } from '../../navigation/itemDrawer';
 import { removeItems, reorderItems, setLearned } from '../../store/commands';
-import { ItemCard } from '../../ui/ItemCard';
+import { HanziTile } from '../../ui/HanziTile';
 import { useToast } from '../../ui/toast';
 import { useGridReorder } from '../../ui/useGridReorder';
 import { SelectToggle } from '../../ui/SelectToggle';
@@ -114,27 +114,26 @@ export function ItemBoard({ c, taken }: Props) {
           </p>
         </div>
       ) : (
-        <div className="grid board" data-dragging={reorder.dragging || undefined} ref={reorder.containerRef}>
+        <div className="hz-tiles board" data-dragging={reorder.dragging || undefined} ref={reorder.containerRef}>
           {c.items.map((id, i) => {
             const f = factsOf(lib, id);
             if (!f) return null;
             return (
-              <ItemCard
+              <HanziTile
                 key={id}
-                glyph={f.glyph}
+                text={f.glyph}
                 py={f.py}
                 gloss={f.gloss}
-                strokes={lib.strokes}
                 word={f.kind === 'word'}
                 index={i + 1}
                 level={levelOf(id)}
-                selected={picked.selected.has(id)}
-                onClick={(shift) => {
+                picked={picked.on ? picked.selected.has(id) : undefined}
+                onOpen={(shift) => {
                   if (reorder.consumeClick()) return;
                   if (picked.on) picked.toggle(id, shift);
                   else openItem(id);
                 }}
-                onOpen={() => openItem(id)}
+                onInfo={() => openItem(id)}
                 onRemove={() => removeItems(c.id, [id])}
                 {...reorder.handlers(i)}
               />

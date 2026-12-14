@@ -10,7 +10,8 @@ import { setShelfSkip, setShelfStudy } from '../../store/commands';
 import { Menu } from '../../ui/Menu';
 import { Icon } from '../../ui/Icon';
 import { LevelBar } from '../../ui/LevelMark';
-import { LevelQuick } from '../../ui/LevelPicker';
+import { HanziTile } from '../../ui/HanziTile';
+import { WordRow } from '../../ui/WordRow';
 import { useLevelOf } from '../shared/levels';
 import { useLibrary } from '../shared/library';
 import { useWordLevel } from './Passage';
@@ -210,36 +211,40 @@ export function BookWords({
                 </div>
               )}
               {list.length ? (
-                <ul className="list shelf-words">
+                <ul className="hz-words shelf-words">
                   {list.map((w) => {
                     const id = itemOf(w.w);
                     return (
-                      <li key={w.w} className="shelf-word" data-open={openNow === id || undefined}>
-                        <button className="shelf-word-main" onClick={() => openItem(id)}>
-                          <span className="hanzi shelf-word-zh">{w.w}</span>
-                          <span className="shelf-word-text">
-                            <span className="shelf-word-py">{w.py}</span>
-                            <span className="shelf-word-d">{w.d}</span>
-                          </span>
-                        </button>
-                        <LevelQuick id={id} level={levelOfWord(w.w)} />
-                        {/* On the book's list or not: a choice to learn it, which says nothing of how well it is known. */}
-                        <button
-                          className="rd-add"
-                          aria-pressed={study.has(id)}
-                          title={study.has(id) ? 'On this book’s list: tap to take it off' : 'Add it to this book’s list to learn'}
-                          onClick={() => setShelfStudy(setId, [id], !study.has(id))}
-                        >
-                          <Icon name={study.has(id) ? 'check' : 'plus'} />
-                        </button>
-                        <Menu label={<Icon name="more" size={20} />} title={`More for ${w.w}`} className="book-row-more shelf-word-more" floating>
-                          {(close) => (
-                            <button role="menuitem" className="btn ghost sm" onClick={() => (close(), setShelfSkip(setId, [w.w], true))}>
-                              Put aside: a name, nothing to learn
+                      <WordRow
+                        key={w.w}
+                        word={w.w}
+                        py={w.py}
+                        gloss={w.d}
+                        id={id}
+                        level={levelOfWord(w.w)}
+                        current={openNow === id}
+                        onOpen={() => openItem(id)}
+                        actions={
+                          <>
+                            {/* On the book's list or not: a choice to learn it, which says nothing of how well it is known. */}
+                            <button
+                              className="rd-add"
+                              aria-pressed={study.has(id)}
+                              title={study.has(id) ? 'On this book’s list: tap to take it off' : 'Add it to this book’s list to learn'}
+                              onClick={() => setShelfStudy(setId, [id], !study.has(id))}
+                            >
+                              <Icon name={study.has(id) ? 'check' : 'plus'} />
                             </button>
-                          )}
-                        </Menu>
-                      </li>
+                            <Menu label={<Icon name="more" size={20} />} title={`More for ${w.w}`} className="book-row-more shelf-word-more" floating>
+                              {(close) => (
+                                <button role="menuitem" className="btn ghost sm" onClick={() => (close(), setShelfSkip(setId, [w.w], true))}>
+                                  Put aside: a name, nothing to learn
+                                </button>
+                              )}
+                            </Menu>
+                          </>
+                        }
+                      />
                     );
                   })}
                 </ul>
@@ -257,20 +262,20 @@ export function BookWords({
             summary={`${plural(aside.length, 'word')}, not counted`}
           >
             {asideShown.length ? (
-              <ul className="list shelf-words">
+              <ul className="hz-words shelf-words">
                 {asideShown.map((w) => (
-                  <li key={w.w} className="shelf-word">
-                    <button className="shelf-word-main" onClick={() => openItem(itemOf(w.w))}>
-                      <span className="hanzi shelf-word-zh">{w.w}</span>
-                      <span className="shelf-word-text">
-                        <span className="shelf-word-py">{w.py}</span>
-                        <span className="shelf-word-d">{w.d}</span>
-                      </span>
-                    </button>
-                    <button className="btn ghost sm" onClick={() => setShelfSkip(setId, [w.w], false)}>
-                      Take back
-                    </button>
-                  </li>
+                  <WordRow
+                    key={w.w}
+                    word={w.w}
+                    py={w.py}
+                    gloss={w.d}
+                    onOpen={() => openItem(itemOf(w.w))}
+                    actions={
+                      <button className="btn ghost sm" onClick={() => setShelfSkip(setId, [w.w], false)}>
+                        Take back
+                      </button>
+                    }
+                  />
                 ))}
               </ul>
             ) : (
@@ -355,13 +360,13 @@ export function BookChars({ chars, chapters, foot }: { chars: Array<{ c: string;
               levels={counts4(all.map((x) => levelOf(charId(x.c))))}
             >
               {list.length ? (
-                <div className="char-grid">
-                  {list.map(({ c }) => (
-                    <button key={c} className="char-tile" data-level={levelOf(charId(c))} onClick={() => openItem(charId(c))}>
-                      <span className="hanzi">{c}</span>
-                      <span className="char-tile-py">{lib.byChar.get(c)?.py[0] ?? ''}</span>
-                    </button>
-                  ))}
+                <div className="hz-tiles shelf-chars">
+                  {list.map(({ c }) => {
+                    const e = lib.byChar.get(c);
+                    return (
+                      <HanziTile key={c} text={c} py={e?.py[0] ?? ''} gloss={e?.def ?? ''} level={levelOf(charId(c))} onOpen={() => openItem(charId(c))} />
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="small muted bk-none">None here under this filter.</p>

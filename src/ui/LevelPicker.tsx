@@ -1,6 +1,7 @@
 import { LEVEL_NAME, LEVELS, type Level } from '../domain/memory';
 import { setLevel } from '../store/commands';
 import type { ItemId } from '../domain/ids';
+import { LevelMark } from './LevelMark';
 
 /**
  * How well you know it, set by hand in one tap: 0 to 3 as plain digits, the
@@ -17,7 +18,35 @@ export function LevelPicker({ id, level }: { id: ItemId; level: Level }) {
 }
 
 /**
- * For a row in a list of words: one button showing the level, a tap moves it
+ * How well a word in a list is known: its three bars and the level's name in
+ * one cell of fixed width, so nothing moves when it changes. A tap moves it up
+ * by one, and from 3 back round to 0. The same cell on every row of words in
+ * the app (src/ui/WordRow.tsx); without `id` it only shows.
+ */
+export function LevelCell({ id, level }: { id?: ItemId; level: Level }) {
+  const next = ((level + 1) % 4) as Level;
+  const inside = (
+    <>
+      <LevelMark level={level} />
+      <span>{LEVEL_NAME[level]}</span>
+    </>
+  );
+  if (!id) return <span className="level-cell" data-level={level}>{inside}</span>;
+  return (
+    <button
+      className="level-cell"
+      data-level={level}
+      onClick={() => setLevel([id], next)}
+      title={`${LEVEL_NAME[level]}. Tap for ${LEVEL_NAME[next]}`}
+      aria-label={`${LEVEL_NAME[level]}. Tap for ${LEVEL_NAME[next]}`}
+    >
+      {inside}
+    </button>
+  );
+}
+
+/**
+ * For the word peek in a text: one button showing the level, a tap moves it
  * up by one, and from 3 back round to 0. Small enough to sit beside the add
  * button on a phone.
  */

@@ -7,6 +7,7 @@ import { paths } from '../../navigation/paths';
 import { oneOf, useQuery } from '../../navigation/query';
 import { useOpenRadical, useRadicalDrawer } from '../../navigation/radicalDrawer';
 import { useStore } from '../../store/store';
+import { HanziTile } from '../../ui/HanziTile';
 import { Glyph } from '../../ui/Glyph';
 import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
@@ -138,22 +139,19 @@ function RadicalShelf() {
       {rows.length === 0 ? (
         <p className="muted set-empty">No radical matches that.</p>
       ) : (
-        <div className="lib-tiles">
+        <div className="hz-tiles">
           {rows.map((r) => {
             const form = mainForm(r);
             return (
-              <button
+              <HanziTile
                 key={r.n}
-                className="lib-tile"
-                onClick={() => openRadical(r.n)}
-                aria-label={`${form.g}, ${r.py}, ${r.mean}${r.forms.length > 1 ? `, ${r.forms.length} shapes` : ''}`}
-              >
-                <span className="lib-sq lib-sq-glyph" aria-hidden>
-                  <Glyph char={form.k} strokes={rlib.strokes} size={64} fit fallback={form.g} />
-                </span>
-                <span className="lib-py">{r.py}</span>
-                <span className="lib-gloss">{r.mean}</span>
-              </button>
+                text={form.g}
+                py={r.py}
+                gloss={r.mean}
+                art={<Glyph char={form.k} strokes={rlib.strokes} size={64} fit fallback={form.g} />}
+                onOpen={() => openRadical(r.n)}
+                title={r.forms.length > 1 ? `${r.forms.length} shapes` : undefined}
+              />
             );
           })}
         </div>

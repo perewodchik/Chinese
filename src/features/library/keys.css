@@ -85,50 +85,6 @@
   background: var(--accent-soft);
 }
 
-/* The drawer's words: one line a word, the book's marked. */
-.dw {
-  list-style: none;
-  margin: 0 0 4px;
-  padding: 0;
-}
-
-.dw li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-height: 36px;
-  padding: 4px 0;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-
-.dw li:first-child {
-  border-top: 0;
-}
-
-.dw-w {
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.dw-py {
-  flex: none;
-  color: var(--py);
-}
-
-.dw-en {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The page: a block a key. */
 .kg-head {
   display: flex;

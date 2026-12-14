@@ -4,7 +4,7 @@ import { itemsLabel, type ItemId } from '../../domain/ids';
 import { poolFor, wordPoolFor } from '../../domain/library';
 import { searchItems } from '../shared/itemSearch';
 import { addItems, removeItems } from '../../store/commands';
-import { ItemCard } from '../../ui/ItemCard';
+import { HanziTile } from '../../ui/HanziTile';
 import { useToast } from '../../ui/toast';
 import { useLibrary } from '../shared/library';
 
@@ -80,18 +80,15 @@ export function AddSearch({ c, taken }: Props) {
                 {itemsLabel(results.map((f) => f.id))} — click to put one in, click again to take it out.
                 Enter adds the first.
               </p>
-              <div className="grid results-grid">
+              <div className="hz-tiles">
                 {results.map((f) => (
-                  <ItemCard
+                  <HanziTile
                     key={f.id}
-                    glyph={f.glyph}
+                    text={f.glyph}
                     py={f.py}
                     gloss={f.gloss}
-                    strokes={lib.strokes}
-                    size={38}
                     word={f.kind === 'word'}
-                    index={inside.has(f.id) ? '✓' : undefined}
-                    selected={inside.has(f.id)}
+                    picked={inside.has(f.id)}
                     claimed={taken.has(f.id)}
                     title={
                       inside.has(f.id)
@@ -100,7 +97,7 @@ export function AddSearch({ c, taken }: Props) {
                           ? 'In another collection'
                           : 'Click to add'
                     }
-                    onClick={() => toggle(f.id, f.glyph)}
+                    onOpen={() => toggle(f.id, f.glyph)}
                   />
                 ))}
               </div>

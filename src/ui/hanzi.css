@@ -1,0 +1,381 @@
+/* ------------------------------------------------ characters and words
+   One look for a character and one for a word, wherever they are listed:
+   a set in the library, a list of yours, a book's words, a text's words,
+   the radicals, the look-up panel. Used by HanziTile and WordRow
+   (src/ui/HanziTile.tsx, src/ui/WordRow.tsx); a page lays them out with
+   .hz-tiles and .hz-words and adds nothing to how they look. */
+
+/* The squares: four across a phone, eight or more across an iPad. */
+.hz-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 14px 8px;
+}
+
+@media (min-width: 700px) {
+  .hz-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 18px 10px;
+  }
+}
+
+/* A character as a square of the exercise book: the 田 guide, the character
+   in brush type, its reading in pencil under it, then its first sense. */
+.hz-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hz-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 5px;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background-color: var(--card);
+  background-image:
+    repeating-linear-gradient(to right, var(--grid) 0 3px, transparent 3px 7px),
+    repeating-linear-gradient(to bottom, var(--grid) 0 3px, transparent 3px 7px);
+  background-size: 100% 1px, 1px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  font-size: calc(clamp(34px, 11vw, 44px) * var(--hz-scale, 1));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* An outline drawn in place of the font (a radical's form) fills the square the same way. */
+.hz-sq > svg {
+  width: 62%;
+  height: 62%;
+}
+
+/* How well it is known, 0 to 3: the square filled a deeper green each step — the guide stays, the ink stays. */
+.hz-tile[data-level='1'] .hz-sq {
+  background-color: var(--lv1);
+  border-color: var(--lv1-edge);
+}
+
+.hz-tile[data-level='2'] .hz-sq {
+  background-color: var(--lv2);
+  border-color: var(--lv2-edge);
+}
+
+.hz-tile[data-level='3'] .hz-sq {
+  background-color: var(--lv3);
+  border-color: var(--lv3-edge);
+}
+
+.hz-tile:active .hz-sq {
+  border-color: var(--accent);
+}
+
+/* Picked: the square in blue ink, like a mark made in the book. */
+.hz-tile[aria-pressed='true'] .hz-sq {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.hz-tile:focus-visible {
+  outline: none;
+}
+
+.hz-tile:focus-visible .hz-sq {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hz-tile .hz-py {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.hz-tile .hz-gloss {
+  width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 82%, transparent);
+}
+
+/* The corners of a square: its place in a list at the top left, what else is
+   said of it (a word, spoken for) at the top right. */
+.hz-idx {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-3);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.hz-marks {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--sans);
+  line-height: 1;
+}
+
+.hz-marks .hz-kind {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.hz-marks .hz-claimed {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.hz-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink-3);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s;
+}
+
+.hz-tile:hover .hz-remove,
+.hz-tile:focus-within .hz-remove {
+  opacity: 1;
+}
+
+.hz-remove:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hz-remove {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    opacity: 1;
+  }
+}
+
+/* A list of yours, rearranged by dragging: the square held follows the
+   finger, the rest slide to where dropping would leave them. */
+.hz-tiles.board .hz-tile {
+  cursor: grab;
+  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.hz-tiles.board .hz-tile[data-dragging='true'] {
+  cursor: grabbing;
+  transition: none;
+  z-index: 2;
+}
+
+.hz-tiles.board .hz-tile[data-dragging='true'] .hz-sq {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.hz-tiles.board[data-dragging] .hz-tile {
+  cursor: grabbing;
+}
+
+.hz-tiles.board[data-dragging] .hz-tile:not([data-dragging='true']) {
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------- words */
+
+/* Words: rows divided by hairlines. With data-cols="2", two columns on an iPad. */
+.hz-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* The room for three characters, so every row's reading and meaning start
+     at the same place; a longer word takes more. */
+  --hz-zh: 92px;
+}
+
+@media (min-width: 700px) {
+  .hz-words[data-cols='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .hz-words {
+    --hz-zh: 80px;
+  }
+}
+
+.hz-word {
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The word open in the drawer or the panel beside the page: marked with the highlighter, as in a text. */
+.hz-word[data-current] {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: var(--hl);
+}
+
+/* A row with its own actions on a phone: the word's column gives way to its meaning. */
+@media (max-width: 480px) {
+  .hz-word[data-actions] {
+    --hz-zh: 64px;
+  }
+
+  .hz-word[data-actions] .hz-word-line {
+    gap: 2px;
+  }
+}
+
+.hz-word[data-picked] {
+  background: var(--accent-soft);
+}
+
+.hz-word-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The word, its reading and meaning: one button, the drawer a tap away. */
+.hz-word-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hz-word-lead {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  min-width: 32px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.hz-word-zh {
+  flex: none;
+  min-width: var(--hz-zh);
+  font-size: 30px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .hz-word-zh {
+    font-size: 26px;
+  }
+}
+
+.hz-word-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.hz-word .hz-py {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.hz-word .hz-gloss {
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hz-word .hz-gloss small {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* What hangs under a word (its sentences), in from the start of the row. */
+.hz-word-under {
+  margin: -2px 0 12px;
+}
+
+/* Pinyin is pencil, wherever it is. */
+.hz-py {
+  color: var(--py);
+}
+
+/* How well it is known: the bars and the level's name in one fixed cell, a tap steps it. */
+.level-cell {
+  flex: none;
+  width: 64px;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-3);
+  font: 400 11.5px/1.1 var(--sans);
+  white-space: nowrap;
+}
+
+button.level-cell {
+  cursor: pointer;
+}
+
+button.level-cell:hover {
+  background: var(--card-2);
+}

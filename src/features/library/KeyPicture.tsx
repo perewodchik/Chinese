@@ -9,6 +9,8 @@ import { useOpenItem } from '../../navigation/itemDrawer';
 import { paths } from '../../navigation/paths';
 import { Glyph, PALETTE } from '../../ui/Glyph';
 import { Say } from '../../ui/Say';
+import { WordRow } from '../../ui/WordRow';
+import { useWordKnowledge } from '../shared/useWordKnowledge';
 import './keys.css';
 
 /**
@@ -90,11 +92,12 @@ const FIRST = 6;
 
 /**
  * A character's words in one short list: the book's first, marked, then the
- * library's common ones it does not have. Six show; the rest on a tap, so the
- * drawer stays short.
+ * library's common ones it does not have, as the same rows words have
+ * everywhere. Six show; the rest on a tap, so the drawer stays short.
  */
 export function DrawerWords({ c }: { c: CharacterEntry }) {
   const openItem = useOpenItem();
+  const know = useWordKnowledge();
   const [all, setAll] = useState(false);
   const words = useMemo(() => wordsOf(c, bookEntryOf(c.c)?.entry ?? null), [c]);
   if (!words.length) return null;
@@ -103,17 +106,19 @@ export function DrawerWords({ c }: { c: CharacterEntry }) {
     <>
       <div className="subtle-rule" />
       <h2 style={{ fontSize: 13, margin: '0 0 8px' }}>Words</h2>
-      <ul className="dw">
+      <ul className="hz-words drawer-words">
         {shown.map((w) => (
-          <li key={w.w}>
-            <button type="button" className="dw-w hanzi" onClick={() => openItem(wordId(w.w))} title="Everything about this word">
-              {w.w}
-            </button>
-            <Say text={w.w} />
-            <span className="dw-py small">{w.py}</span>
-            <span className="dw-en small muted">{w.en}</span>
-            {w.book && <span className="tiny muted">book</span>}
-          </li>
+          <WordRow
+            key={w.w}
+            word={w.w}
+            py={w.py}
+            gloss={w.en}
+            id={wordId(w.w)}
+            level={know.level(w.w)}
+            aside={w.book ? 'in the book' : undefined}
+            onOpen={() => openItem(wordId(w.w))}
+            actions={<Say text={w.w} />}
+          />
         ))}
       </ul>
       {words.length > FIRST && (
