@@ -7,7 +7,7 @@ import { setShelfStudy } from '../../store/commands';
 import { Icon } from '../../ui/Icon';
 import { useLibrary } from '../shared/library';
 import { useWordDone, useWordLevel } from './Passage';
-import { LevelQuick } from '../../ui/LevelPicker';
+import { WordRow } from '../../ui/WordRow';
 import { Section } from './PartSection';
 
 export function WordsPart({
@@ -59,34 +59,33 @@ export function WordsPart({
       text.vocab.length > 0 ? (
         <>
           <p className="rd-part-lede">A word counts as done once it is Known or Solid, or once you add it to your list.</p>
-          <ul className="rd-words">
+          <ul className="hz-words rd-words">
             {shown.map((w) => {
               const id = itemForToken(lib, w.w);
               const band = lib.byWord.get(w.w)?.hsk;
               return (
-                <li key={w.w} className="rd-word">
-                  <button className="rd-word-main" onClick={() => openItem(id)}>
-                    <span className="hanzi rd-word-zh">{w.w}</span>
-                    <span className="rd-word-text">
-                      <span className="rd-word-py">{w.py}</span>
-                      <span className="rd-word-d">
-                        {w.d}
-                        {band ? <span className="tiny muted"> {hskLabel(band)}</span> : null}
-                      </span>
-                    </span>
-                  </button>
-                  <LevelQuick id={id} level={levelOfWord(w.w)} />
-                  {/* On the shelf's list or not: a choice to learn it, which says nothing of how well it is known. */}
-                  <button
-                    className="rd-add"
-                    disabled={!setId}
-                    aria-pressed={study.has(id)}
-                    title={study.has(id) ? 'On this shelf’s list: tap to take it off' : 'Add it to this shelf’s list to learn'}
-                    onClick={() => setId && setShelfStudy(setId, [id], !study.has(id))}
-                  >
-                    <Icon name={study.has(id) ? 'check' : 'plus'} />
-                  </button>
-                </li>
+                <WordRow
+                  key={w.w}
+                  word={w.w}
+                  py={w.py}
+                  gloss={w.d}
+                  aside={band ? hskLabel(band) : undefined}
+                  id={id}
+                  level={levelOfWord(w.w)}
+                  onOpen={() => openItem(id)}
+                  actions={
+                    /* On the shelf's list or not: a choice to learn it, which says nothing of how well it is known. */
+                    <button
+                      className="rd-add"
+                      disabled={!setId}
+                      aria-pressed={study.has(id)}
+                      title={study.has(id) ? 'On this shelf’s list: tap to take it off' : 'Add it to this shelf’s list to learn'}
+                      onClick={() => setId && setShelfStudy(setId, [id], !study.has(id))}
+                    >
+                      <Icon name={study.has(id) ? 'check' : 'plus'} />
+                    </button>
+                  }
+                />
               );
             })}
           </ul>

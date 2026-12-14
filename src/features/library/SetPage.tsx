@@ -6,6 +6,8 @@ import { nextCollectionName } from '../../domain/collection';
 import { charId, itemsLabel, wordId, type ItemId } from '../../domain/ids';
 import { collectedItems } from '../../domain/sweep';
 import { LEVEL_NAME, type Level } from '../../domain/memory';
+import { HanziTile } from '../../ui/HanziTile';
+import { WordRow } from '../../ui/WordRow';
 import { wordKnowledge } from '../../domain/words';
 import { LevelBar, LevelMark } from '../../ui/LevelMark';
 import { useLevelOf } from '../shared/levels';
@@ -282,13 +284,15 @@ export function SetPage() {
       {shown.length === 0 ? (
         <p className="muted set-empty">Nothing here with that filter.</p>
       ) : tab === 'chars' ? (
-        <div className="lib-tiles">
+        <div className="hz-tiles">
           {chars.slice(0, cap).map((c) => {
             const id = charId(c.c);
             return (
-              <CharTile
+              <HanziTile
                 key={c.c}
-                c={c}
+                text={c.c}
+                py={c.py[0] ?? ''}
+                gloss={c.def}
                 level={levelOf(id)}
                 picked={selection.on ? selection.selected.has(id) : undefined}
                 onOpen={(shift) => (selection.on ? selection.toggle(id, shift) : openItem(id))}
@@ -297,20 +301,23 @@ export function SetPage() {
           })}
         </div>
       ) : (
-        <div className="lib-words">
+        <ul className="hz-words" data-cols="2">
           {words.slice(0, cap).map((w) => {
             const id = wordId(w.w);
             return (
               <WordRow
                 key={w.w}
-                w={w}
+                word={w.w}
+                py={w.py}
+                gloss={w.d}
+                id={id}
                 level={know.level(w.w)}
                 picked={selection.on ? selection.selected.has(id) : undefined}
                 onOpen={(shift) => (selection.on ? selection.toggle(id, shift) : openItem(id))}
               />
             );
           })}
-        </div>
+        </ul>
       )}
 
       {shown.length > cap && (
@@ -351,60 +358,5 @@ export function SetPage() {
         </div>
       )}
     </div>
-  );
-}
-
-/** A character as a square of the exercise book: the 田 guide, the character, its reading, its sense. */
-export function CharTile({
-  c,
-  level,
-  picked,
-  onOpen,
-}: {
-  c: CharacterEntry;
-  /** how well it is known, 0 to 3: its square filled in a deeper green */
-  level: Level;
-  /** undefined when nothing is being picked */
-  picked?: boolean;
-  onOpen: (shift: boolean) => void;
-}) {
-  return (
-    <button
-      className="lib-tile"
-      data-level={level}
-      aria-pressed={picked}
-      onClick={(e) => onOpen(e.shiftKey)}
-      aria-label={`${c.c}, ${c.py[0]}, ${c.def}, ${LEVEL_NAME[level].toLowerCase()}`}
-    >
-      <span className="lib-sq hanzi" aria-hidden>
-        {c.c}
-      </span>
-      <span className="lib-py">{c.py[0]}</span>
-      <span className="lib-gloss">{c.def.split(/[;,]/)[0]}</span>
-    </button>
-  );
-}
-
-export function WordRow({
-  w,
-  level,
-  picked,
-  onOpen,
-}: {
-  w: SyllabusWord;
-  /** how well it is known, 0 to 3; left out, no mark */
-  level?: Level;
-  picked?: boolean;
-  onOpen: (shift: boolean) => void;
-}) {
-  return (
-    <button className="lib-word" data-level={level} aria-pressed={picked} onClick={(e) => onOpen(e.shiftKey)}>
-      <span className="hanzi lib-word-zh">{w.w}</span>
-      <span className="lib-word-text">
-        <span className="lib-py">{w.py}</span>
-        <span className="lib-gloss">{w.d}</span>
-      </span>
-      {level !== undefined && <LevelMark level={level} />}
-    </button>
   );
 }

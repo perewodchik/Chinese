@@ -55,65 +55,17 @@
   margin: 4px 0 6px;
 }
 
-.wl-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.wl-row + .wl-row {
-  border-top: 1px solid var(--line);
-}
-
-.wl-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* The word, its reading and meaning: one button, the drawer a tap away (or chosen, when choosing). */
+/* The number's column (wider for a score over its band), so every row's word starts at the same place. */
 .wl {
-  /* The number's column, and the room for three characters, so every row's
-     reading and meaning start at the same place; a longer word takes more. */
   --wl-n: 32px;
-  --wl-zh: 92px;
 }
 
 .wl[data-scored] {
   --wl-n: 44px;
 }
 
-@media (max-width: 480px) {
-  .wl {
-    --wl-zh: 80px;
-  }
-
-  .wl-zh {
-    font-size: 26px;
-  }
-}
-
-.wl-open {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: var(--wl-n) minmax(var(--wl-zh), max-content) minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.wl-n {
-  justify-self: end;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
+.wl .hz-word-lead {
+  min-width: var(--wl-n);
 }
 
 /* How much the word is needed, over its band. */
@@ -151,57 +103,10 @@
   border-color: var(--accent);
 }
 
-.wl-zh {
-  font-size: 30px;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.wl-said-it {
-  min-width: 0;
-  display: grid;
-}
-
-.wl-py {
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--py);
-}
-
-.wl-d {
-  font-size: 14px;
-  color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* How well it is known: the bars and the level's name in one fixed cell, a tap steps it. */
-.wl-level {
-  flex: none;
-  width: 64px;
-  min-height: 48px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--ink-3);
-  font: 400 11.5px/1.1 var(--sans);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.wl-level:hover {
-  background: var(--card-2);
-}
-
 /* Its sentences under it, in from the number's column. */
 .wl-ex {
   list-style: none;
-  margin: -2px 0 12px calc(var(--wl-n) + 10px);
+  margin: 0 0 0 calc(var(--wl-n) + 10px);
   padding: 0;
   display: grid;
   gap: 10px;

@@ -68,6 +68,8 @@ it, and one redesigned page of the same kind (`src/features/reader/`,
 | Back to the parent | `.back-link` with `<Icon name="back" />` and the parent's name |
 | A section | `.block` > `.block-title` (or `.block-head` with a quiet button) |
 | Rows | `.list` with rows inside; hairlines come by themselves |
+| Characters in a list | `<HanziTile>` (`src/ui/HanziTile.tsx`) in a `.hz-tiles` grid: the 田 square, pinyin, first sense, level as the green. Never a tile of a page's own |
+| Words in a list | `<WordRow>` (`src/ui/WordRow.tsx`) in a `ul.hz-words`: the word, pinyin, meaning, the level cell; page extras go in `lead`, `aside`, `actions`, children |
 | The page's one action at the end | `.page-foot` > `.btn.primary.lg` |
 | Search | `.search` > `<Icon name="search" />` + `input[type=search]` |
 | Icons | `<Icon name=…>` (`src/ui/Icon.tsx`): line icons that take the text colour. **No emoji** as icons |

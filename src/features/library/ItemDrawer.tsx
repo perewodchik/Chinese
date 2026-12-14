@@ -23,6 +23,8 @@ import { useStore } from '../../store/store';
 import { useOpenViewer } from '../../navigation/charViewer';
 import { Glyph, StrokeStepper, useStrokeSteps } from '../../ui/Glyph';
 import { Say } from '../../ui/Say';
+import { WordRow } from '../../ui/WordRow';
+import { useWordKnowledge } from '../shared/useWordKnowledge';
 import { useSheetDrag } from '../../ui/useSheetDrag';
 import { CollectionPicker, useCollect } from '../shared/collect';
 import { useLibrary } from '../shared/library';
@@ -53,6 +55,7 @@ const IDC_NAME: Record<string, string> = {
 /** Everything known about one character, in a drawer over the page it was opened from. */
 export function ItemDrawer({ id, onClose, docked = false }: Props) {
   const lib = useLibrary();
+  const know = useWordKnowledge();
   const collect = useCollect();
   const openItem = useOpenItem();
   const learned = useStore((s) => s.learned.has(id));
@@ -315,27 +318,20 @@ export function ItemDrawer({ id, onClose, docked = false }: Props) {
               <>
                 <div className="subtle-rule" />
                 <h2 style={{ fontSize: 13, margin: '0 0 8px' }}>Common words</h2>
-                <div className="wordrow">
+                <ul className="hz-words drawer-words">
                   {c.words.map((w) => (
-                    <div key={w.w} className="word">
-                      <div className="w">
-                        <button
-                          type="button"
-                          className="word-link hanzi"
-                          title="Everything about this word"
-                          onClick={() => openItem(wordId(w.w))}
-                        >
-                          {w.w}
-                        </button>
-                        <Say text={w.w} />
-                      </div>
-                      <div className="small" style={{ color: 'var(--accent)' }}>
-                        {w.p}
-                      </div>
-                      <div className="tiny muted">{w.d}</div>
-                    </div>
+                    <WordRow
+                      key={w.w}
+                      word={w.w}
+                      py={w.p}
+                      gloss={w.d}
+                      id={wordId(w.w)}
+                      level={know.level(w.w)}
+                      onOpen={() => openItem(wordId(w.w))}
+                      actions={<Say text={w.w} />}
+                    />
                   ))}
-                </div>
+                </ul>
               </>
             )}
 

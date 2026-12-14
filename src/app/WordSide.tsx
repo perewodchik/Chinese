@@ -6,6 +6,9 @@ import { useOpenItem } from '../navigation/itemDrawer';
 import { noteLooked, useLooked } from '../navigation/wordDock';
 import { DockPin } from '../features/shared/DockPin';
 import { Icon } from '../ui/Icon';
+import { WordRow } from '../ui/WordRow';
+import { useLevelOf } from '../features/shared/levels';
+import { useWordKnowledge } from '../features/shared/useWordKnowledge';
 import { ItemDrawer } from '../features/library/ItemDrawer';
 import { searchItems } from '../features/shared/itemSearch';
 import { useLibrary } from '../features/shared/library';
@@ -117,20 +120,24 @@ export function WordSide({ item, onClose }: { item: ItemId | null; onClose: () =
 }
 
 function Rows({ title, rows, onPick }: { title: string; rows: Found[]; onPick: (id: ItemId) => void }) {
+  const levelOf = useLevelOf();
+  const know = useWordKnowledge();
   return (
     <section>
       <h2 className="word-side-title">{title}</h2>
-      <div className="list">
+      <ul className="hz-words word-side-rows">
         {rows.map((r) => (
-          <button key={r.id} className="word-side-row" onClick={() => onPick(r.id)}>
-            <span className="hanzi word-side-zh">{r.glyph}</span>
-            <span className="word-side-text">
-              <span className="word-side-py">{r.py}</span>
-              <span className="word-side-d">{r.gloss}</span>
-            </span>
-          </button>
+          <WordRow
+            key={r.id}
+            word={r.glyph}
+            py={r.py}
+            gloss={r.gloss}
+            id={r.id}
+            level={isWordId(r.id) ? know.level(idValue(r.id)) : levelOf(r.id)}
+            onOpen={() => onPick(r.id)}
+          />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

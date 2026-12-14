@@ -74,7 +74,7 @@ export function useGridReorder(
       if (Math.hypot(dx, dy) < 5) return;
       const list = containerRef.current;
       if (!list) return;
-      boxes.current = [...list.querySelectorAll('.item')].map((el) =>
+      boxes.current = [...list.querySelectorAll('.hz-tile')].map((el) =>
         el.getBoundingClientRect(),
       );
       try {

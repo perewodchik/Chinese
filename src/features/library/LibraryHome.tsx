@@ -18,7 +18,8 @@ import { Menu } from '../../ui/Menu';
 import { useTitle } from '../../ui/useTitle';
 import { useLibrary } from '../shared/library';
 import { bandSet, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
-import { CharTile, WordRow } from './SetPage';
+import { HanziTile } from '../../ui/HanziTile';
+import { WordRow } from '../../ui/WordRow';
 import { BookCover } from '../shared/BookCover';
 import { commonWords, hundredsKnown } from './commonWords';
 import { freshLine, useBookWords } from './BookWordsPage';
@@ -209,9 +210,9 @@ export function LibraryHome() {
                         </button>
                       )}
                     </div>
-                    <div className="lib-tiles">
+                    <div className="hz-tiles">
                       {found.chars.slice(0, allChars ? CHARS_MOST : CHARS_SHOWN).map((c) => (
-                        <CharTile key={c.c} c={c} level={levelOf(charId(c.c))} onOpen={() => openItem(charId(c.c))} />
+                        <HanziTile key={c.c} text={c.c} py={c.py[0] ?? ''} gloss={c.def} level={levelOf(charId(c.c))} onOpen={() => openItem(charId(c.c))} />
                       ))}
                     </div>
                   </section>
@@ -219,11 +220,11 @@ export function LibraryHome() {
               : found.words.length > 0 && (
                   <section className="block" key="words">
                     <h2 className="block-title">Words</h2>
-                    <div className="lib-words">
+                    <ul className="hz-words" data-cols="2">
                       {found.words.map((w) => (
-                        <WordRow key={w.w} w={w} level={know.level(w.w)} onOpen={() => openItem(wordId(w.w))} />
+                        <WordRow key={w.w} word={w.w} py={w.py} gloss={w.d} id={wordId(w.w)} level={know.level(w.w)} onOpen={() => openItem(wordId(w.w))} />
                       ))}
-                    </div>
+                    </ul>
                   </section>
                 ),
           )}
@@ -525,13 +526,11 @@ function CommonCard() {
         {fresh.length > 0 && (
           <>
             <p className="tiny muted lib-common-next">Next words not known yet</p>
-            <div className="lib-common-words">
+            <ul className="hz-words lib-common-words">
               {fresh.map((w) => (
-                <button key={w.w} className="hanzi" lang="zh" onClick={() => openItem(wordId(w.w))} aria-label={`${w.w}, ${w.py}: ${w.d}`}>
-                  {w.w}
-                </button>
+                <WordRow key={w.w} word={w.w} py={w.py} gloss={w.d} id={wordId(w.w)} level={0} onOpen={() => openItem(wordId(w.w))} />
               ))}
-            </div>
+            </ul>
           </>
         )}
         <Link className="btn primary lib-common-go" to={paths.commonWords(next)}>

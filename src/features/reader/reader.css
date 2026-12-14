@@ -519,8 +519,7 @@
 }
 
 .rd-listen li + li,
-.rd-pairs li + li,
-.rd-words li + li {
+.rd-pairs li + li {
   border-top: 1px solid var(--line);
 }
 
@@ -585,49 +584,6 @@
 .rd-pair-en[data-hidden] {
   font: 400 13.5px/1.5 var(--sans);
   color: var(--ink-3);
-}
-
-.rd-word {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.rd-word-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.rd-word-zh {
-  font-size: 22px;
-  width: 96px;
-  flex: none;
-  line-height: 1.3;
-}
-
-.rd-word-text {
-  display: grid;
-  min-width: 0;
-}
-
-.rd-word-py {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.rd-word-d {
-  font: 400 14.5px/1.35 var(--read);
 }
 
 .rd-add {
@@ -1441,7 +1397,6 @@ label.rd-aa-row {
   font-size: 21px;
 }
 
-
 /* ------------------------------------------- copying out: the squares, the strokes */
 :root[data-copying] .drawer {
   z-index: 70;
@@ -2230,7 +2185,6 @@ label.rd-aa-row {
   background: var(--hl);
 }
 
-
 /* A narrator for the text: a + at the end of the voices that drops a panel
    over what is below, so nothing under it moves. */
 .rd-voices {
@@ -2418,7 +2372,6 @@ a.rd-more-row {
 .rd-aa-papers button[aria-pressed='true'] small {
   font-weight: 600;
 }
-
 
 /* How far down the text you are: a hairline in jade along the foot of what is pinned. */
 .rd-progress {
@@ -3130,7 +3083,6 @@ a.rd-more-row {
   border-left: 0;
   border-top: 0;
 }
-
 
 /* The top of the card is one button: the whole word drawer. */
 .rd-peek-top {
@@ -3882,7 +3834,6 @@ a.rd-more-row {
 .rd[data-turn='pages'] .rd-text > * {
   padding-inline: max(var(--gutter), calc((var(--rd-page, 100vw) - var(--rd-measure, 780px)) / 2));
 }
-
 
 /* Nothing is cut in two by a page's edge: pictures, the head, the end's buttons, a held card's sentence. */
 .rd[data-turn='pages'] :is(.rd-head, .rd-pic, .rd-pic-frame, .rd-finish, .rd-finish-row, .rd-finish-btn, figure, img, .story-bar) {
