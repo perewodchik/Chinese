@@ -1,5 +1,6 @@
 import type { Library } from '../../data/types';
 import type { Collection, CollectionWord } from '../../domain/collection';
+import { BOOKS, chapterEntries, chapterOfSetId, chapterSetId, type BookChapter, type CharBook } from '../../domain/charBook';
 import { charId, idValue, isWordId, wordId, type ItemId } from '../../domain/ids';
 import { allPresets, type Preset } from '../../domain/presets';
 import { hskLabel, type GeneratedText } from '../../domain/text';
@@ -17,9 +18,9 @@ import { wordsFromTexts } from '../../domain/words';
  * sheet design has somewhere to be kept.
  */
 export interface LibSet {
-  /** `hsk-1`, `theme-food`, `wordset-zouzou-first`, or `list-<collection id>` */
+  /** `hsk-1`, `theme-food`, `wordset-zouzou-first`, `book-wcme-1`, or `list-<collection id>` */
   id: string;
-  group: 'mine' | 'hsk' | 'topic';
+  group: 'mine' | 'hsk' | 'topic' | 'book';
   name: string;
   blurb: string;
   chars: string[];
@@ -30,12 +31,14 @@ export interface LibSet {
   preset?: Preset;
   /** words off the lists, with the reading and meaning they were given */
   extra?: CollectionWord[];
+  /** characters of a book's chapter that the library does not have, so the page cannot show them */
+  missing?: string[];
 }
 
 export const listSetId = (c: Collection) => `list-${c.id}`;
 
-/** Ready-made sets that have pages of their own: a band, a topic, 走走's words. */
-const OWN_PAGE = /^(hsk-\d|theme-.+|wordset-zouzou-first)$/;
+/** Ready-made sets that have pages of their own: a band, a topic, 走走's words, a book's chapter. */
+const OWN_PAGE = /^(hsk-\d|theme-.+|wordset-zouzou-first|book-.+)$/;
 
 /** The page a list belongs on: the set it was made from, or its own. */
 export const setIdOfList = (c: Collection) => (c.presetId && OWN_PAGE.test(c.presetId) ? c.presetId : listSetId(c));
@@ -63,6 +66,30 @@ export function topicSets(lib: Library): LibSet[] {
   return allPresets(lib)
     .filter((p) => p.group === 'theme' || (p.group === 'words' && !p.id.startsWith('wordset-hsk-')))
     .map((p) => ({ id: p.id, group: 'topic' as const, name: p.name, blurb: p.blurb, preset: p, ...split(p.items(lib)) }));
+}
+
+/**
+ * A chapter of a book of characters (domain/charBook), as a set: its
+ * characters in the book's order, to look through, learn and print like a
+ * band. A character the library does not have is kept aside in `missing`,
+ * and named on the page, rather than dropped without a word.
+ */
+export function chapterSet(lib: Library, book: CharBook, chapter: BookChapter): LibSet {
+  const all = chapterEntries(book, chapter.n).map((e) => e.c);
+  return {
+    id: chapterSetId(book, chapter.n),
+    group: 'book',
+    name: `Chapter ${chapter.n}: ${chapter.name}`,
+    blurb: `${book.title}, pages ${chapter.pages}, in the book’s order. Open a character for a memory hint built from its parts, and the page it is on.`,
+    chars: all.filter((c) => lib.byChar.has(c)),
+    words: [],
+    missing: all.filter((c) => !lib.byChar.has(c)),
+  };
+}
+
+/** Every chapter of every book, in order. */
+export function bookSets(lib: Library): LibSet[] {
+  return BOOKS.flatMap((book) => book.chapters.map((ch) => chapterSet(lib, book, ch)));
 }
 
 export function listSet(c: Collection): LibSet {
@@ -118,6 +145,8 @@ export function findSet(
   if (id === TEXT_WORDS) return textWordsSet(lib, texts);
   const band = /^hsk-(\d)$/.exec(id);
   if (band) return withList(bandSet(lib, Number(band[1])), collections);
+  const chapter = chapterOfSetId(id);
+  if (chapter) return withList(chapterSet(lib, chapter.book, chapter.chapter), collections);
   if (id.startsWith('list-')) {
     const c = collections.find((x) => listSetId(x) === id);
     return c ? listSet(c) : null;
