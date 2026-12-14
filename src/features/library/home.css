@@ -530,3 +530,14 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-bottom: 10px;
 }
+
+/* A book's chapter: a topic card a little wider, for its name; the book stays one slider high. */
+.lib-chapter-card {
+  width: 170px;
+}
+
+.set-study {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 8px;
+}

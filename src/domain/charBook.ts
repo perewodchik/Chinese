@@ -110,3 +110,20 @@ export function bandLine(counts: Map<number, number>): string {
     .map(([band, n]) => `${band === 0 ? 'off the lists' : band === 7 ? 'HSK 7–9' : `HSK ${band}`}: ${n}`)
     .join(', ');
 }
+
+/**
+ * The bands a pile of characters spans, short enough for a card: “HSK 1–9,
+ * most in 1”. The 7 that stands for 7–9 reads as 9 at the top end. Nothing
+ * for a pile none of whose characters is on the lists.
+ */
+export function bandSpan(lib: Library, chars: readonly string[]): string {
+  const counts = [...bandCounts(lib, chars)].filter(([band]) => band > 0);
+  if (!counts.length) return '';
+  const bands = counts.map(([b]) => b);
+  const lo = Math.min(...bands);
+  const hi = Math.max(...bands);
+  const top = (b: number) => (b === 7 ? '9' : String(b));
+  const most = counts.reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && b[0] < a[0]) ? b : a))[0];
+  const span = lo === hi ? `HSK ${lo === 7 ? '7–9' : lo}` : `HSK ${lo}–${top(hi)}`;
+  return lo === hi ? span : `${span}, most in ${most === 7 ? '7–9' : most}`;
+}

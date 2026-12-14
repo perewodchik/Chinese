@@ -1,0 +1,188 @@
+/* ----------------------------------------------------------------------------
+   Studying a set: flip, which key, build it. One stage, sized from the start,
+   so the buttons under it stay where the thumb is from one round to the next.
+---------------------------------------------------------------------------- */
+.study-page .seg {
+  margin: 4px 0 8px;
+}
+
+.st-stage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px 0 24px;
+}
+
+.st-count {
+  margin: 0;
+  min-width: 5em;
+  text-align: center;
+}
+
+.st-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.st-build {
+  cursor: default;
+}
+
+.st-square {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.st-empty {
+  align-content: center;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+  border-style: dashed;
+}
+
+.st-ask {
+  margin: 0;
+  text-align: center;
+}
+
+/* Room for the answer is kept before it is shown. */
+.st-below {
+  width: 100%;
+  max-width: 520px;
+  min-height: 150px;
+}
+
+.st-answer {
+  display: grid;
+  gap: 8px;
+}
+
+.st-answer p {
+  margin: 0;
+}
+
+.st-reading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.st-py {
+  color: var(--py);
+  font-size: 22px;
+}
+
+.st-py-sm {
+  color: var(--py);
+}
+
+.st-en {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.st-parts,
+.st-words {
+  text-align: center;
+}
+
+.st-hint {
+  font-family: var(--read);
+}
+
+.st-options {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.st-options-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.st-options-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.st-option {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 72px;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.st-option .tiny {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.st-option[data-state='right'] {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+  color: var(--ink);
+}
+
+.st-option[data-state='wrong'] {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--ink);
+}
+
+.st-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  flex-wrap: wrap;
+}
+
+.st-actions .btn {
+  min-width: 128px;
+}
+
+.st-end {
+  padding-top: 32px;
+}
+
+.st-big {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.st-knew {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.st-few {
+  margin: 24px 0;
+}

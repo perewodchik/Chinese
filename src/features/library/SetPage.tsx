@@ -50,6 +50,9 @@ const ORDERS: Array<{ id: Order; label: string }> = [
 /** Squares at first, and more on asking: HSK 7–9 is eleven hundred of them. */
 const STEP = 300;
 
+/** Past this many, a page of families is a wall: a band has its own radicals page. */
+const KEYS_MAX = 400;
+
 /**
  * One set, at /library/:setId — a band, a topic or a list of your own: its
  * characters as squares from the exercise book, its words as rows, and what
@@ -230,6 +233,16 @@ export function SetPage() {
       <h1 className="set-title">{set.name}</h1>
       {set.blurb && <p className="set-blurb">{set.blurb}</p>}
       {set.group === 'book' && set.chars.length > 0 && <p className="small muted">{bandLine(bandCounts(lib, set.chars))}</p>}
+      {set.chars.length > 1 && set.chars.length <= KEYS_MAX && (
+        <div className="set-study">
+          <Link className="btn tonal sm" to={paths.librarySetStudy(set.id)}>
+            Study
+          </Link>
+          <Link className="btn quiet sm" to={paths.librarySetKeys(set.id)}>
+            By key
+          </Link>
+        </div>
+      )}
       {set.missing && set.missing.length > 0 && (
         <p className="small muted">
           Not shown: <span className="hanzi">{set.missing.join(' ')}</span>, which this site’s dictionary does not have yet.

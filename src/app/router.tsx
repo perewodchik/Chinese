@@ -30,6 +30,8 @@ const FamiliesPage = lazyPage(() => import('../features/families/FamiliesPage'),
 const GamePage = lazyPage(() => import('../features/play/GamePage'), 'GamePage');
 const PlayPage = lazyPage(() => import('../features/play/PlayPage'), 'PlayPage');
 const RadicalsPage = lazyPage(() => import('../features/library/RadicalShelf'), 'RadicalsPage');
+const KeysPage = lazyPage(() => import('../features/library/KeysPage'), 'KeysPage');
+const StudyPage = lazyPage(() => import('../features/library/StudyPage'), 'StudyPage');
 const PhrasesPage = lazyPage(() => import('../features/pinyin/PhrasesPage'), 'PhrasesPage');
 const SpeakingFrame = lazyPage(() => import('../features/pinyin/SpeakingFrame'), 'SpeakingFrame');
 const SpeakHome = lazyPage(() => import('../features/speak/SpeakPage'), 'SpeakHome');
@@ -193,6 +195,8 @@ export const router = createBrowserRouter([
               { path: 'library/books', element: <BookWordsPage /> },
               { path: 'library/books/:setId', element: <OneBookWordsPage /> },
               { path: 'library/:setId', element: <SetPage /> },
+              { path: 'library/:setId/keys', element: <KeysPage /> },
+              { path: 'library/:setId/study', element: <StudyPage /> },
               { path: 'families/:radical?', element: <FamiliesPage /> },
               { path: 'play', element: <PlayPage /> },
               { path: 'play/world', element: <WorldRoute /> },

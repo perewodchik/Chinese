@@ -3,7 +3,8 @@ import { FIT_FLOOR, strokeBounds } from '../data/bounds';
 import type { StrokeMap } from '../data/types';
 import { Icon } from './Icon';
 
-const PALETTE = ['#b8452f', '#2a6673', '#70571f', '#59487a', '#33693f'];
+/** The colours parts are drawn in (`groups`), in the order of the character's parts, so a legend can match them. */
+export const PALETTE = ['#b8452f', '#2a6673', '#70571f', '#59487a', '#33693f'];
 
 interface Props {
   char: string;

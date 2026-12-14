@@ -18,7 +18,7 @@ import { Menu } from '../../ui/Menu';
 import { useTitle } from '../../ui/useTitle';
 import { useLibrary } from '../shared/library';
 import { bandSet, bookSets, ownLists, textWordsSet, topicSets, withList, type LibSet } from '../shared/sets';
-import { bandCounts, bandLine, BOOKS } from '../../domain/charBook';
+import { bandSpan, BOOKS, chapterOfSetId } from '../../domain/charBook';
 import { HanziTile } from '../../ui/HanziTile';
 import { WordRow } from '../../ui/WordRow';
 import { BookCover } from '../shared/BookCover';
@@ -574,9 +574,10 @@ function BooksSlider() {
 }
 
 /**
- * The books of characters read on paper beside the app (domain/charBook): a
- * row a chapter, with how many of its characters are known, how many are
- * left, its HSK bands and its bar. “Known” counts as the topics count it,
+ * The books of characters read on paper beside the app (domain/charBook): one
+ * block of one height however many chapters come — a card a chapter along a
+ * slider, like the topics, with how many of its characters are known, the
+ * HSK bands they span and the bar; the book's total over it. “Known” counts as the topics count it,
  * level 2 and up; the bar shows the met ones too, in the lightest green.
  */
 function CharBooks() {
@@ -586,36 +587,44 @@ function CharBooks() {
   const sets = useMemo(() => bookSets(lib).map((s) => withList(s, collections)), [lib, collections]);
   return (
     <>
-      {BOOKS.map((book) => (
-        <section key={book.id} className="block">
-          <h2 className="block-title">{book.title}</h2>
-          <div className="list">
-            {sets
-              .filter((s) => s.id.startsWith(`book-${book.id}-`))
-              .map((s) => {
-                const p = progress(s);
-                const known = p.levels[2] + p.levels[3];
-                const total = s.chars.length;
+      {BOOKS.map((book) => {
+        const chapters = sets.filter((s) => s.id.startsWith(`book-${book.id}-`));
+        const counts = chapters.map((s) => {
+          const p = progress(s);
+          return { set: s, known: p.levels[2] + p.levels[3], total: s.chars.length };
+        });
+        const known = counts.reduce((n, c) => n + c.known, 0);
+        const total = counts.reduce((n, c) => n + c.total, 0);
+        return (
+          <section key={book.id} className="block">
+            <div className="block-head">
+              <h2 className="block-title">{book.title}</h2>
+              <span className="spacer" />
+              <span className="small muted">
+                {known} of {total} known
+              </span>
+            </div>
+            <div className="lib-slider" role="list">
+              {counts.map(({ set: s, known: k, total: t }) => {
+                const ch = chapterOfSetId(s.id)?.chapter;
                 return (
-                  <Link key={s.id} className="lib-set" to={paths.librarySet(s.id)}>
-                    <span className="grow">
-                      <b>{s.name}</b>
-                      <span className="hanzi lib-strip" aria-hidden>
-                        {s.chars.slice(0, 14).join('')}
-                      </span>
-                      <span className="small muted">
-                        {known === total ? `All ${total} known` : `${known} of ${total} known, ${total - known} to learn`}
-                      </span>
-                      <span className="small muted">{bandLine(bandCounts(lib, s.chars))}</span>
-                      <Bar levels={p.levels} />
+                  <Link key={s.id} role="listitem" className="lib-topic lib-chapter-card" to={paths.librarySet(s.id)} aria-label={`${s.name}: ${k} of ${t} known`}>
+                    <span className="hanzi lib-topic-zh" aria-hidden>
+                      {s.chars.slice(0, 4).join('')}
                     </span>
-                    <Icon name="chevron" className="muted" />
+                    <b>{ch ? `${ch.n}. ${ch.name}` : s.name}</b>
+                    <span className="small muted">{k === t ? `all ${t} known` : `${k} of ${t} known`}</span>
+                    <span className="tiny muted">{bandSpan(lib, s.chars)}</span>
+                    <i className="lib-share" aria-hidden>
+                      <i style={{ width: `${Math.round((k / Math.max(1, t)) * 100)}%` }} />
+                    </i>
                   </Link>
                 );
               })}
-          </div>
-        </section>
-      ))}
+            </div>
+          </section>
+        );
+      })}
     </>
   );
 }
