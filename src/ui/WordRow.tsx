@@ -20,7 +20,8 @@ export interface WordRowProps {
   picked?: boolean;
   /** the word open now in a drawer: the row under the highlighter */
   current?: boolean;
-  /** before the word, inside its button: a number, a score, a tick while choosing */
+  /** at the end of the word's button, before its level: a number, a score, a tick while choosing.
+   *  Never before the word, so the word and its reading start at the same place in every list. */
   lead?: ReactNode;
   /** after the meaning, in pencil: a band, a note */
   aside?: ReactNode;
@@ -46,11 +47,6 @@ export function WordRow({ word, py, gloss, id, level, levelFixed, onOpen, picked
     <li className="hz-word" data-picked={picked || undefined} data-current={current || undefined} data-actions={actions ? true : undefined}>
       <div className="hz-word-line">
         <button className="hz-word-main" aria-pressed={picked} onClick={(e) => onOpen(e.shiftKey)}>
-          {lead !== undefined && (
-            <span className="hz-word-lead" aria-hidden>
-              {lead}
-            </span>
-          )}
           <span className="hanzi hz-word-zh" lang="zh">
             {word}
           </span>
@@ -61,6 +57,11 @@ export function WordRow({ word, py, gloss, id, level, levelFixed, onOpen, picked
               {aside && <small>{aside}</small>}
             </span>
           </span>
+          {lead !== undefined && (
+            <span className="hz-word-lead" aria-hidden>
+              {lead}
+            </span>
+          )}
         </button>
         {level !== undefined && <LevelCell id={levelFixed ? undefined : id} level={level} />}
         {actions}

@@ -257,12 +257,9 @@
   background: var(--hl);
 }
 
-/* A row with its own actions on a phone: the word's column gives way to its meaning. */
+/* A row with its own actions on a phone: the gaps give way, never the word's column, so the word and
+   its reading start at the same place as in every other list. */
 @media (max-width: 480px) {
-  .hz-word[data-actions] {
-    --hz-zh: 64px;
-  }
-
   .hz-word[data-actions] .hz-word-line {
     gap: 2px;
   }
