@@ -61,6 +61,10 @@ export function KeysPage() {
           <Icon name="back" />
           {set.name}
         </Link>
+        <span className="spacer" />
+        <Link className="btn tonal sm" to={paths.librarySetStudy(set.id)}>
+          Study
+        </Link>
       </header>
       <h1 className="set-title">By key</h1>
       <p className="set-blurb">

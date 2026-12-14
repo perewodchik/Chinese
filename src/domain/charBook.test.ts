@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, bandLine, bookEntryOf, chapterOfSetId, chapterSetId } from './charBook';
+import { BOOKS, bandLine, bandSpan, bookEntryOf, chapterOfSetId, chapterSetId } from './charBook';
 
 describe('books of characters', () => {
   for (const book of BOOKS) {
@@ -27,6 +27,13 @@ describe('books of characters', () => {
   it('finds a character in its book', () => {
     assert.equal(bookEntryOf('人')?.entry.ch, 2);
     assert.equal(bookEntryOf('龘'), null);
+  });
+
+  it('says the span of bands short, and the commonest', () => {
+    const lib = { byChar: new Map([['一', { hsk: 1 }], ['二', { hsk: 1 }], ['龙', { hsk: 7 }], ['棕', { hsk: 0 }]]) } as never;
+    assert.equal(bandSpan(lib, ['一', '二', '龙', '棕']), 'HSK 1–9, most in 1');
+    assert.equal(bandSpan(lib, ['一']), 'HSK 1');
+    assert.equal(bandSpan(lib, ['棕']), '');
   });
 
   it('writes the bands lowest first, off the lists last', () => {

@@ -232,9 +232,14 @@ export function SetPage() {
       {set.blurb && <p className="set-blurb">{set.blurb}</p>}
       {set.group === 'book' && set.chars.length > 0 && <p className="small muted">{bandLine(bandCounts(lib, set.chars))}</p>}
       {set.chars.length > 1 && set.chars.length <= KEYS_MAX && (
-        <Link className="btn quiet sm set-keys" to={paths.librarySetKeys(set.id)}>
-          See them by key
-        </Link>
+        <div className="set-study">
+          <Link className="btn tonal sm" to={paths.librarySetStudy(set.id)}>
+            Study
+          </Link>
+          <Link className="btn quiet sm" to={paths.librarySetKeys(set.id)}>
+            By key
+          </Link>
+        </div>
       )}
       {set.missing && set.missing.length > 0 && (
         <p className="small muted">
