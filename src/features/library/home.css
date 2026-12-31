@@ -203,6 +203,30 @@
   }
 }
 
+/* A book's chapter: its HSK bands, all in sight, on two lines where they need it. */
+.set-bands {
+  align-items: center;
+  margin: -4px 0 14px;
+}
+
+/* On a phone the seven bands fit two lines, not three. */
+@media (max-width: 699px) {
+  .set-bands .chip {
+    padding: 0 10px;
+  }
+}
+
+/* The book's own headings between its characters, with the page each starts on. */
+.set-section + .set-section {
+  margin-top: 26px;
+}
+
+.set-section .block-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .set-picking {
   display: flex;
   align-items: center;

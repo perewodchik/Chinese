@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOOKS, bandLine, bandSpan, bookEntryOf, chapterOfSetId, chapterSetId } from './charBook';
+import { BOOKS, WCME, bandChoices, bandSpan, bookEntryOf, bySection, chapterEntries, chapterOfSetId, chapterSetId } from './charBook';
 
 describe('books of characters', () => {
   for (const book of BOOKS) {
@@ -36,7 +36,34 @@ describe('books of characters', () => {
     assert.equal(bandSpan(lib, ['棕']), '');
   });
 
-  it('writes the bands lowest first, off the lists last', () => {
-    assert.equal(bandLine(new Map([[0, 1], [7, 2], [1, 20]])), 'HSK 1: 20, HSK 7–9: 2, off the lists: 1');
+  it('offers the bands lowest first, off the lists last, each with its count', () => {
+    const lib = { byChar: new Map([['一', { hsk: 1 }], ['二', { hsk: 1 }], ['龙', { hsk: 7 }], ['棕', { hsk: 0 }]]) } as never;
+    assert.deepEqual(
+      bandChoices(lib, ['棕', '龙', '一', '二']).map((b) => `${b.label}: ${b.n}`),
+      ['1: 2', '7–9: 1', 'not listed: 1'],
+    );
+  });
+
+  for (const book of BOOKS) {
+    it(`${book.title}: the sections, read through, are the chapter in the book's order, page by page`, () => {
+      for (const ch of book.chapters) {
+        const entries = chapterEntries(book, ch.n);
+        const all = entries.map((e) => e.c);
+        const groups = bySection(book, ch.n, all);
+        assert.deepEqual(groups.flatMap((g) => g.chars), all);
+        assert.deepEqual(groups.filter((g) => g.section).map((g) => g.section), ch.sections, 'each section once, in order');
+        assert.ok(entries.every((e, i) => i === 0 || entries[i - 1]!.page <= e.page), `chapter ${ch.n} goes back a page`);
+      }
+    });
+  }
+
+  it('keeps the book’s order whatever order the pile comes in, and drops an empty section', () => {
+    assert.deepEqual(
+      bySection(WCME, 1, ['二', '色', '一']).map((g) => [g.section?.id ?? null, g.page, g.chars.join('')]),
+      [
+        [null, 9, '色'],
+        ['numbers', 10, '一二'],
+      ],
+    );
   });
 });

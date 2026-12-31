@@ -27,7 +27,7 @@ import { useCollect } from '../shared/collect';
 import { useLibrary } from '../shared/library';
 import { useSetProgress } from './LibraryHome';
 import { findSet } from '../shared/sets';
-import { bandCounts, bandLine } from '../../domain/charBook';
+import { bandChoices, bySection, chapterOfSetId } from '../../domain/charBook';
 import './home.css';
 
 /** By how well it is known, from review alone: not yet (0), met (1), known (2 or 3). */
@@ -42,10 +42,12 @@ const SHOWS: Array<{ id: Exclude<Show, 'all'>; label: string }> = [
   { id: 'known', label: 'Known' },
 ];
 const ORDERS: Array<{ id: Order; label: string }> = [
-  { id: 'order', label: 'Teaching order' },
+  { id: 'order', label: 'Teaching order' }, // “The book’s order” on a book's chapter
   { id: 'strokes', label: 'Fewest strokes first' },
   { id: 'freq', label: 'Commonest first' },
 ];
+
+const itemsCount = (n: number) => `${n} character${n === 1 ? '' : 's'}`;
 
 /** Squares at first, and more on asking: HSK 7–9 is eleven hundred of them. */
 const STEP = 300;
@@ -88,14 +90,21 @@ export function SetPage() {
   const show = oneOf<Show>(query.get('show'), ['none', 'met', 'known'], 'all');
   const order = oneOf(query.get('order'), ORDERS.map((o) => o.id), 'order');
 
+  // A book's chapter narrows to one HSK band, and shows under the book's own headings.
+  const chapter = useMemo(() => chapterOfSetId(setId), [setId]);
+  const bands = useMemo(() => (chapter && set ? bandChoices(lib, set.chars) : []), [chapter, set, lib]);
+  const hsk = oneOf(query.get('hsk'), ['all', ...bands.map((b) => String(b.band))], 'all');
+
   const chars = useMemo(() => {
     if (!set) return [];
     const rows = set.chars.map((c) => lib.byChar.get(c)).filter((c): c is CharacterEntry => Boolean(c));
-    const shown = rows.filter((c) => show === 'all' || showOf(levelOf(charId(c.c))) === show);
+    const shown = rows
+      .filter((c) => show === 'all' || showOf(levelOf(charId(c.c))) === show)
+      .filter((c) => hsk === 'all' || String(c.hsk || 0) === hsk);
     if (order === 'strokes') return [...shown].sort((a, b) => (a.sc ?? 0) - (b.sc ?? 0) || a.i - b.i);
     if (order === 'freq') return [...shown].sort((a, b) => a.freq - b.freq);
     return shown;
-  }, [set, lib, show, levelOf, order]);
+  }, [set, lib, show, hsk, levelOf, order]);
 
   const words = useMemo(() => {
     if (!set) return [];
@@ -119,7 +128,7 @@ export function SetPage() {
     [tab, chars, words],
   );
   const selection = useSelectMode(ordering);
-  useEffect(() => setCap(STEP), [tab, show, order]);
+  useEffect(() => setCap(STEP), [tab, show, hsk, order]);
 
   if (!set) return <Navigate to={paths.library()} replace />;
   // Counted over what is listed under it: the characters, or the words. Both at once gave "400 not known" over 248 squares.
@@ -162,6 +171,21 @@ export function SetPage() {
     selection.clear();
     if (made && target === 'new') navigate(paths.collection(made.id, 'items'));
   }
+
+  const tile = (c: CharacterEntry) => {
+    const id = charId(c.c);
+    return (
+      <HanziTile
+        key={c.c}
+        text={c.c}
+        py={c.py[0] ?? ''}
+        gloss={c.def}
+        level={levelOf(id)}
+        picked={selection.on ? selection.selected.has(id) : undefined}
+        onOpen={(shift) => (selection.on ? selection.toggle(id, shift) : openItem(id))}
+      />
+    );
+  };
 
   const shown = tab === 'chars' ? chars : words;
   const isLearned = (id: ItemId) => (id.startsWith('w') ? know.status(id.slice(1)) === 'known' : learned.has(id));
@@ -219,7 +243,7 @@ export function SetPage() {
                       className="btn ghost sm"
                       onClick={() => (close(), setQuery('order', o.id, 'order'))}
                     >
-                      {o.label}
+                      {o.id === 'order' && chapter ? 'The book’s order' : o.label}
                       {order === o.id && <Icon name="check" size={16} />}
                     </button>
                   ))}
@@ -232,7 +256,6 @@ export function SetPage() {
 
       <h1 className="set-title">{set.name}</h1>
       {set.blurb && <p className="set-blurb">{set.blurb}</p>}
-      {set.group === 'book' && set.chars.length > 0 && <p className="small muted">{bandLine(bandCounts(lib, set.chars))}</p>}
       {set.chars.length > 1 && set.chars.length <= KEYS_MAX && (
         <div className="set-study">
           <Link className="btn tonal sm" to={paths.librarySetStudy(set.id)}>
@@ -283,6 +306,21 @@ export function SetPage() {
           })}
         </div>
       </div>
+      {bands.length > 1 && (
+        <div className="chips set-bands" role="group" aria-label="HSK level" data-wraps>
+          <span className="small muted" aria-hidden>
+            HSK
+          </span>
+          {bands.map((b) => {
+            const on = hsk === String(b.band);
+            return (
+              <button key={b.band} className="chip" aria-pressed={on} aria-label={`HSK ${b.label}, ${itemsCount(b.n)}`} onClick={() => setQuery('hsk', on ? 'all' : String(b.band), 'all')}>
+                {b.label} <span className="count">{b.n}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {selection.on && (
         <div className="set-picking">
@@ -304,22 +342,19 @@ export function SetPage() {
       {shown.length === 0 ? (
         <p className="muted set-empty">Nothing here with that filter.</p>
       ) : tab === 'chars' ? (
-        <div className="hz-tiles">
-          {chars.slice(0, cap).map((c) => {
-            const id = charId(c.c);
-            return (
-              <HanziTile
-                key={c.c}
-                text={c.c}
-                py={c.py[0] ?? ''}
-                gloss={c.def}
-                level={levelOf(id)}
-                picked={selection.on ? selection.selected.has(id) : undefined}
-                onOpen={(shift) => (selection.on ? selection.toggle(id, shift) : openItem(id))}
-              />
-            );
-          })}
-        </div>
+        chapter && order === 'order' ? (
+          bySection(chapter.book, chapter.chapter.n, chars.slice(0, cap).map((c) => c.c)).map(({ section, page, chars: own }) => (
+            <section key={section?.id ?? 'opening'} className="set-section">
+              <h2 className="block-title">
+                {section?.name ?? 'Opening page'} {section && <span className="hanzi">{section.zh}</span>}
+                <span className="small muted">page {page}</span>
+              </h2>
+              <div className="hz-tiles">{own.map((c) => tile(lib.byChar.get(c)!))}</div>
+            </section>
+          ))
+        ) : (
+          <div className="hz-tiles">{chars.slice(0, cap).map(tile)}</div>
+        )
       ) : (
         <ul className="hz-words" data-cols="2">
           {words.slice(0, cap).map((w) => {

@@ -103,12 +103,48 @@ export function bandCounts(lib: Library, chars: readonly string[]): Map<number, 
   return out;
 }
 
-/** “HSK 1: 20, HSK 2: 5, HSK 7–9: 1, off the lists: 1”, lowest band first. */
-export function bandLine(counts: Map<number, number>): string {
-  return [...counts]
+export interface BandChoice {
+  /** 1 to 7 (7 is bands 7–9), or 0 for off the lists */
+  band: number;
+  /** as on the HSK switch of the library: “1”, “7–9”; “not listed” for 0 */
+  label: string;
+  n: number;
+}
+
+/** The bands a chapter's characters can be narrowed to, lowest first, off the lists last. */
+export function bandChoices(lib: Library, chars: readonly string[]): BandChoice[] {
+  return [...bandCounts(lib, chars)]
     .sort(([a], [b]) => (a || 99) - (b || 99))
-    .map(([band, n]) => `${band === 0 ? 'off the lists' : band === 7 ? 'HSK 7–9' : `HSK ${band}`}: ${n}`)
-    .join(', ');
+    .map(([band, n]) => ({ band, label: band === 0 ? 'not listed' : band === 7 ? '7–9' : String(band), n }));
+}
+
+export interface BookGroup {
+  /** null for the chapter's opening page, whose characters come before the first section */
+  section: BookSection | null;
+  page: number;
+  chars: string[];
+}
+
+/**
+ * A chapter's characters under the book's own headings, in the book's order,
+ * so the page can be followed with the book open beside it. The characters on
+ * the opening page (数 and 色 on page 9) belong to later sections but stand
+ * before them all, so they are a group of their own. A group none of whose
+ * characters is in the pile (a filter took them) is left out.
+ */
+export function bySection(book: CharBook, n: number, chars: readonly string[]): BookGroup[] {
+  const pile = new Set(chars);
+  const sections = book.chapters.find((c) => c.n === n)?.sections ?? [];
+  const out: BookGroup[] = [];
+  for (const e of chapterEntries(book, n)) {
+    if (!pile.has(e.c)) continue;
+    const own = sections.find((s) => s.id === e.sec);
+    const section = own && e.page >= own.page ? own : null;
+    const last = out[out.length - 1];
+    if (last && last.section === section) last.chars.push(e.c);
+    else out.push({ section, page: section?.page ?? e.page, chars: [e.c] });
+  }
+  return out;
 }
 
 /**

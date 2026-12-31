@@ -58,6 +58,9 @@ by name.
 | 3 | 闯龙宫醉闹冥府 | Storming the Dragon Palace and rampaging drunk through the Underworld |
 | 4 | 美猴王自封大圣 | The Monkey King names himself Great Sage |
 | 5 | 孙悟空闹蟠桃会 | Sun Wukong crashes the Peach Banquet |
+| 6 | 悟空被压五行山 | Wukong is pinned under Five Elements Mountain |
+| 7 | 脱难师从唐三藏 | Freed from the mountain to follow Tang Sanzang |
+| 8 | 唐僧喜得白龙马 | Tang Seng gets the White Dragon Horse |
 
 ## Names, as they are written here
 
@@ -97,6 +100,13 @@ Keep every name in `vocab` of both versions, so the reader keeps it one word.
 | 太上老君, 兜率宫 | Tàishàng Lǎojūn, Dōu shuài gōng | Lord Lao, master of the elixirs; his Tushita Palace (ch. 5) |
 | 赤脚大仙 | Chìjiǎo Dàxiān | the Barefoot Immortal, whose shape Wukong takes (ch. 5) |
 | 金丹, 仙酒 | jīndān, xiānjiǔ | the golden elixirs and the immortal wine he steals (ch. 5) |
+| 观音菩萨, 菩萨 | Guānyīn Púsà, Púsà | the Bodhisattva Guanyin (ch. 6 on) |
+| 二郎神 | Èrlángshén | Erlang Shen, who fights him with his black dog (ch. 6) |
+| 如来佛祖, 如来 | Rúlái Fó zǔ, Rúlái | the Buddha (ch. 6) |
+| 五行山 | Wǔxíngshān | Five Elements Mountain (ch. 6) |
+| 唐三藏, 唐僧 | Táng Sān zàng, Táng Sēng | the monk he follows; 唐僧 from then on (ch. 7) |
+| 紧箍咒 | jǐngūzhòu | the Tightening-Crown Spell (ch. 7) |
+| 白龙马 | Báilóngmǎ | the White Dragon Horse, third son of the Western Sea's Dragon King (ch. 8) |
 
 ## The book's written style
 
@@ -106,6 +116,14 @@ The edition writes as books do, and `note` should say so in one line:
 "to eat in the wind and sleep in the dew: a hard journey".
 
 ## The retelling
+
+**From chapter 6 the learner asked for shorter and plainer** (29 December
+2026): a chapter of 1,000 characters took so long that they nearly lost
+interest, and 4 and 5 had too many words of HSK 5–6. Aim for about 90% known,
+no rare words but names and what the story hangs on, and a length the events
+need rather than a number: 300 is too short, 1,000 far too long. Chapters 6–8
+came out at 593, 552 and 382 characters, 92–97% known, in 4 or 5 paragraphs
+(several of the book's joined in one).
 
 **Chapters 4 and 5** (28 November 2026): 92% known with 41 new characters, and
 90% with 37 (the learner's words: "около 90%, может чуть выше"). A first draft
@@ -144,6 +162,10 @@ words the story cannot do without (菩提祖, 孙悟空, 聪, 教, 筋斗云). W
 
 ## Pictures
 
+**Chapters 6–8 have generated pictures**, made in Antigravity at the learner's
+asking (ink outline and soft watercolour, like those now on chapters 1–5), one
+a paragraph, 1024×768. What follows is how the first ones were drawn.
+
 Drawn by hand, never by Gemini (the learner's choice), in the look of chapter
 1: coloured pencil on grained paper, soft and warm. Read
 `scripts/texts/art/BRIEF.md` first: its requirements are what each chapter is
@@ -156,7 +178,8 @@ chapters. The drawings are code:
 | 1 | `scripts/texts/art/stories/xyj-ch1.mjs` | p1–p6, the same in both books |
 | 2 | `scripts/texts/art/stories/xyj-ch2.mjs` | p1–p8; ¶6 has `p6-book` (kneeling) and `p6-easy` (sitting) |
 | 3 | `scripts/texts/art/stories/xyj-ch3.mjs` | p1–p11, the same in both books (`p3-easy`, without the crown, was drawn for the first retelling and is not used now) |
-| 4, 5 | none | not drawn |
+| 4, 5 | none | not drawn here; put in by hand later |
+| 6, 7, 8 | none | generated; 7 still lacks ¶3–¶5 (the prompts are in the text) |
 
 The people, as the modules draw them, and as every chapter must keep them:
 - **Sun Wukong**: `monkey({ fur: HERO, hero: true })` — a golden-brown monkey
@@ -223,5 +246,8 @@ not have any of them yet (not done without asking: offered to the learner).
 | 3 闯龙宫醉闹冥府 | `/read/text/mwm998fnb5f8171c2376611b0f08` (90% known, 42 new) | — (the original book was deleted) | 11, `xyj-ch3.mjs` |
 | 4 美猴王自封大圣 | `/read/text/mx0be1oxf96640a7f3a065554222` (92% known, 41 new) | — | none |
 | 5 孙悟空闹蟠桃会 | `/read/text/mx0be1ozac4cf7407890bb27dedd` (90% known, 37 new) | — | none |
+| 6 悟空被压五行山 | `/read/text/my9r52ocb89f829eb42b0a4db5c5` | — | 5, generated |
+| 7 脱难师从唐三藏 | `/read/text/my9r52oedca539b5f70d6acf062f` | — | 2 of 5, generated |
+| 8 唐僧喜得白龙马 | `/read/text/my9r52oh9eb52b1442550c4f5f64` | — | 4, generated |
 
 Add a row when a chapter goes in.
