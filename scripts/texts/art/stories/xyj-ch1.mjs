@@ -57,7 +57,7 @@ const M_LEGS = {
 /**
  * A monkey. fur: its colour; hero: the stone monkey (a tuft on the head, a
  * golden coat); old: white brows and beard. face: smile | happy | shock |
- * determined | shut | worried. look: front | left | right | up. lean: the
+ * determined | shut | worried | pain (eyes squeezed, chapter 7). look: front | left | right | up. lean: the
  * body from the hips, degrees.
  */
 export function monkey({ x, y, s = 1, flip = false, fur = '#8a5a38', hero = false, old = false, legs = 'stand', arms = 'rest', lean = 0, face = 'smile', look = 'front', tailSide = 1, shadowless = false, glow = false, robe = null, tear = false, armour = false, crown = false }) {
@@ -106,6 +106,7 @@ export function monkey({ x, y, s = 1, flip = false, fur = '#8a5a38', hero = fals
   const oy = look === 'up' ? -4 : 0;
   const eye = (ex) => {
     if (face === 'shut' || face === 'happy') return `<path d="M${ex - 6} ${hy - 2} q6 ${face === 'shut' ? 6 : -7} 12 0" ${ink(3)} fill="none"/>`;
+    if (face === 'pain') return `<path d="M${ex - 6} ${hy - 8} L${ex + (ex < 0 ? 5 : -5)} ${hy - 3} L${ex - 6} ${hy + 2}" ${ink(3)} fill="none" ${ex < 0 ? '' : `transform="translate(${2 * ex} 0) scale(-1 1)"`}/>`;
     if (face === 'shock') return `<circle cx="${ex}" cy="${hy - 3}" r="7" fill="#fff" ${ink(2.5)}/><circle cx="${ex + ox}" cy="${hy - 3 + oy}" r="3" fill="${INK}"/>`;
     return `<ellipse cx="${ex + ox}" cy="${hy - 3 + oy}" rx="4.6" ry="6.2" fill="${INK}"/><circle cx="${ex + ox + 1.6}" cy="${hy - 5.5 + oy}" r="1.8" fill="#fff"/>`;
   };
@@ -121,6 +122,7 @@ export function monkey({ x, y, s = 1, flip = false, fur = '#8a5a38', hero = fals
     shock: `<ellipse cx="0" cy="${hy + 15}" rx="6" ry="7" fill="#a8423a" ${ink(2.5)}/>`,
     determined: `<path d="M-9 ${hy + 12} q9 8 18 0 Z" fill="#fff" ${ink(2.5)}/>`,
     shut: `<path d="M-6 ${hy + 13} q6 4 12 0" ${ink(2.5)} fill="none"/>`,
+    pain: `<path d="M-10 ${hy + 19} q10 -16 20 0 Z" fill="#a8423a" ${ink(2.5)}/>`,
     worried: `<path d="M-6 ${hy + 15} q6 -5 12 0" ${ink(2.5)} fill="none"/>`,
   }[face];
   const ear = (sx) => `<circle cx="${36 * sx}" cy="${hy - 2}" r="12" fill="${fur}" ${ink()}/><circle cx="${36 * sx}" cy="${hy - 2}" r="6.5" fill="${PALM}"/>`;

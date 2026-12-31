@@ -164,7 +164,9 @@ words the story cannot do without (菩提祖, 孙悟空, 聪, 教, 筋斗云). W
 
 **Chapters 6–8 have generated pictures**, made in Antigravity at the learner's
 asking (ink outline and soft watercolour, like those now on chapters 1–5), one
-a paragraph, 1024×768. What follows is how the first ones were drawn.
+a paragraph, 1024×768. The quota ran out before chapter 7's ¶3–¶5, so those
+three are drawn in code, dressed like their neighbours but plainly simpler.
+What follows is how the first ones were drawn.
 
 Drawn by hand, never by Gemini (the learner's choice), in the look of chapter
 1: coloured pencil on grained paper, soft and warm. Read
@@ -179,7 +181,8 @@ chapters. The drawings are code:
 | 2 | `scripts/texts/art/stories/xyj-ch2.mjs` | p1–p8; ¶6 has `p6-book` (kneeling) and `p6-easy` (sitting) |
 | 3 | `scripts/texts/art/stories/xyj-ch3.mjs` | p1–p11, the same in both books (`p3-easy`, without the crown, was drawn for the first retelling and is not used now) |
 | 4, 5 | none | not drawn here; put in by hand later |
-| 6, 7, 8 | none | generated; 7 still lacks ¶3–¶5 (the prompts are in the text) |
+| 6, 8 | none | generated |
+| 7 | `scripts/texts/art/stories/xyj-ch7.mjs` | p3–p5; ¶1–¶2 are generated (`put` takes all five, from ¶1) |
 
 The people, as the modules draw them, and as every chapter must keep them:
 - **Sun Wukong**: `monkey({ fur: HERO, hero: true })` — a golden-brown monkey
@@ -212,6 +215,10 @@ The people, as the modules draw them, and as every chapter must keep them:
   a blue scholar's cap (`hat: 'scholar'`), a horsetail whisk.
 - `person` now takes `skin`, `hat` (`HATS` in `xyj-ch2.mjs`) and
   `beardColour`, and the poses `offer` and `low`.
+- **On the road west** (chapter 7 on), in `xyj-ch7.mjs`: `wukong()` — ochre
+  tunic, red scarf, spotted skirt, `band: true` once he wears the golden band;
+  `tangSeng()` — young, shaven, ochre robe, red mantle with gold seams;
+  `horse()`, white with a red saddlecloth; `oldWoman()`, Guanyin in disguise.
 
 Put them in with `npm run -s texts -- put <text id> p1.jpg …`, into the easier
 text and the book's text each, in paragraph order.
@@ -247,7 +254,7 @@ not have any of them yet (not done without asking: offered to the learner).
 | 4 美猴王自封大圣 | `/read/text/mx0be1oxf96640a7f3a065554222` (92% known, 41 new) | — | none |
 | 5 孙悟空闹蟠桃会 | `/read/text/mx0be1ozac4cf7407890bb27dedd` (90% known, 37 new) | — | none |
 | 6 悟空被压五行山 | `/read/text/my9r52ocb89f829eb42b0a4db5c5` | — | 5, generated |
-| 7 脱难师从唐三藏 | `/read/text/my9r52oedca539b5f70d6acf062f` | — | 2 of 5, generated |
+| 7 脱难师从唐三藏 | `/read/text/my9r52oedca539b5f70d6acf062f` | — | 5: 2 generated, 3 `xyj-ch7.mjs` |
 | 8 唐僧喜得白龙马 | `/read/text/my9r52oh9eb52b1442550c4f5f64` | — | 4, generated |
 
 Add a row when a chapter goes in.

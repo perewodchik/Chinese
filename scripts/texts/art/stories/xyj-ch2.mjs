@@ -34,6 +34,8 @@ const P_ARMS = {
   // Chapter 3: holding something out at chest height in the right hand; both hands low in front.
   offer: { a: [[-12, -4], [44, 96]], layer: 'back' },
   low: { a: [[-26, 50], [26, -50]], layer: 'front' },
+  // Chapter 7: the monk's palms together at the chest.
+  pray: { a: [[-20, 114], [20, -114]], layer: 'front' },
 };
 
 /**
@@ -41,9 +43,10 @@ const P_ARMS = {
  * bald (the master: a bald crown, a small topknot, white hair at the sides),
  * cap (the woodcutter); beard: a long white beard; legs: stand | sit
  * (cross-legged) | kneel; face: smile | happy | stern | worried | open;
- * hold: something drawn at the right hand (a function of its x, y).
+ * hold: something drawn at the right hand (a function of its x, y); wear:
+ * something worn over the robe, under the arms in front (the monk's red mantle).
  */
-export function person({ x, y, s = 1, flip = false, robe = '#7d9cc4', trim = '#f4efe2', hair = 'bun', beard = false, legs = 'stand', arms = 'rest', lean = 0, face = 'smile', look = 'front', hold = null, shadowless = false, skin = SKIN, hat = null, beardColour = '#fffaf0' }) {
+export function person({ x, y, s = 1, flip = false, robe = '#7d9cc4', trim = '#f4efe2', hair = 'bun', beard = false, legs = 'stand', arms = 'rest', lean = 0, face = 'smile', look = 'front', hold = null, shadowless = false, skin = SKIN, hat = null, beardColour = '#fffaf0', wear = '' }) {
   const A = P_ARMS[arms];
   // The shoulders' height, and the robe from them down, by how the person is placed.
   const top = legs === 'stand' ? -150 : legs === 'kneel' ? -118 : -104;
@@ -114,7 +117,7 @@ export function person({ x, y, s = 1, flip = false, robe = '#7d9cc4', trim = '#f
     ${beardSvg}
     ${beard ? `<path d="M-6 ${hy + 13} q6 ${face === 'stern' ? 0 : 4} 12 0" ${beardColour === '#fffaf0' ? ink(2.5) : 'stroke="#e8c9a8" stroke-width="2.5"'} fill="none"/>` : ''}
     ${hat ? HATS[hat](hy) : ''}`;
-  const upper = `${armsIn('back')}${body}${collar}${armsIn('front')}${head}${held}`;
+  const upper = `${armsIn('back')}${body}${collar}${wear}${armsIn('front')}${head}${held}`;
   return place(x, y, s, flip, `${shadowless ? '' : shadow(legs === 'stand' ? 44 : 70)}<g transform="rotate(${lean} 0 0)">${upper}</g>`);
 }
 
@@ -132,6 +135,8 @@ export const HATS = {
     <path d="M-8 ${hy + 8} C-36 ${hy + 4} -56 ${hy + 22} -62 ${hy + 52} M8 ${hy + 8} C36 ${hy + 4} 56 ${hy + 22} 62 ${hy + 52}" ${ink(3)} fill="none"/>`,
   // The Great White Star: a soft blue scholar's cap with two ribbons.
   scholar: (hy) => `<path d="M24 ${hy - 26} q22 6 26 30 M-24 ${hy - 26} q-22 6 -26 30" stroke="#4a5a7a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-30 ${hy - 14} C-32 ${hy - 56} 32 ${hy - 56} 30 ${hy - 14} Z" fill="#4a5a7a" ${ink(2.5)}/><path d="M-30 ${hy - 16} h60" stroke="#e8dcc2" stroke-width="4"/>`,
+  // An old woman (chapter 7): grey hair parted over the brow, a bun with a wooden pin.
+  granny: (hy) => `<path d="M-20 ${hy - 44} L22 ${hy - 36}" stroke="#8a5a38" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="${hy - 38}" r="13" fill="#d5d3d0" ${ink(2.5)}/><path d="M-32 ${hy + 2} C-36 ${hy - 36} 36 ${hy - 36} 32 ${hy + 2} C26 ${hy - 12} 10 ${hy - 20} 0 ${hy - 22} C-10 ${hy - 20} -26 ${hy - 12} -32 ${hy + 2} Z" fill="#d5d3d0" ${ink(2.5)}/>`,
   // A soul-catching ghost: a tall white pointed hat.
   ghost: (hy) => `<path d="M-30 ${hy - 14} L-8 ${hy - 104} L8 ${hy - 104} L30 ${hy - 14} Z" fill="#f2f0ea" ${ink(2.5)}/><path d="M-28 ${hy - 20} h56" stroke="#9aa0a8" stroke-width="4"/>`,
 };
